@@ -14,6 +14,8 @@ SpaceMaid is a spatial effects plugin built for depth, width, ambience, and mix 
 
 It is designed to help producers create a sense of dimension quickly, whether for subtle room enhancement or more stylized atmospheric processing.
 
+SpaceMaid's three face cards — Nekral Catalyst, Clean Chaos and All-State Leylines — are the System cards from Eternal Dungeon, and that pack is free on itch: [Eternal Dungeon — Volume II Part Two: System Cards (FREE)](https://garebearproductionz.itch.io/eternal-dungeon-volume-ii-part-two-system-cards).
+
 ## What SpaceMaid Does
 
 SpaceMaid focuses on the spatial side of mixing:
