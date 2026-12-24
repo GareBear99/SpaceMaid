@@ -1,111 +1,198 @@
-> 🎛️ Part of the [TizWildin Plugin Ecosystem](https://garebear99.github.io/TizWildinEntertainmentHUB/) — 19 free audio plugins with a live update dashboard.
->
-> [FreeEQ8](https://github.com/GareBear99/FreeEQ8) · [XyloCore](https://github.com/GareBear99/XyloCore) · [Instrudio](https://github.com/GareBear99/Instrudio) · [Therum](https://github.com/GareBear99/Therum_JUCE-Plugin) · [BassMaid](https://github.com/GareBear99/BassMaid) · [SpaceMaid](https://github.com/GareBear99/SpaceMaid) · [GlueMaid](https://github.com/GareBear99/GlueMaid) · [MixMaid](https://github.com/GareBear99/MixMaid) · [MultiMaid](https://github.com/GareBear99/MultiMaid) · [MeterMaid](https://github.com/GareBear99/MeterMaid) · [ChainMaid](https://github.com/GareBear99/ChainMaid) · [PaintMask](https://github.com/GareBear99/PaintMask_Free-JUCE-Plugin) · [WURP](https://github.com/GareBear99/WURP_Toxic-Motion-Engine_JUCE) · [AETHER](https://github.com/GareBear99/AETHER_Choir-Atmosphere-Designer) · [WhisperGate](https://github.com/GareBear99/WhisperGate_Free-JUCE-Plugin) · [RiftWave](https://github.com/GareBear99/RiftWaveSuite_RiftSynth_WaveForm_Lite) · [FreeSampler](https://github.com/GareBear99/FreeSampler_v0.3) · [VF-PlexLab](https://github.com/GareBear99/VF-PlexLab) · [PAP-Forge-Audio](https://github.com/GareBear99/PAP-Forge-Audio)
->
-> 🎁 [Free Packs & Samples](#tizwildin-free-sample-packs) — jump to free packs & samples
->
-> 🎵 [Awesome Audio](https://github.com/GareBear99/awesome-audio-plugins-dev) — (FREE) Awesome Audio Dev List
-
 # SpaceMaid
 
+**Status: 1.0.0 Alpha, released for testing.**
+Download: [SpaceMaid v1.0.0-alpha](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.0-alpha)
+— macOS universal (Intel 10.15 Catalina+, Apple silicon 11+), VST3 / AU /
+Standalone, ad-hoc signed Alpha. Design paper:
+[docs/PAPER.md](docs/PAPER.md) · Measurements:
+[docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) · Benchmark:
+[docs/BENCHMARK.md](docs/BENCHMARK.md) · Roadmap:
+[docs/ROADMAP.md](docs/ROADMAP.md) · Changelog:
+[CHANGELOG.md](CHANGELOG.md)
 
+SpaceMaid is the reverb in the Maid chain: a big, musical algorithmic
+reverb built to sit with GlueMaid, FreeEQ8 and the rest of the suite
+without fighting them. The dry signal stays clean; everything colourful
+happens on the wet tail only, and the tail knows how to step aside —
+ducking from the dry envelope so it never masks what GlueMaid is gluing,
+and a mono-below crossover so the low end never fights the bass chain.
 
-SpaceMaid is a spatial effects plugin built for depth, width, ambience, and mix space.
+**SpaceMaid Lite** is free and standalone, with the three core modes —
+**Space**, **Hall Long** and **Spring** — and the full control set.
+**SpaceMaid Full / Plus** adds the remaining eight modes (Room, Chamber,
+Plate, Cathedral, Ambience, Gated, Shimmer, Freeze). Plus is $20 USD per plugin, the complete Maid suite is $99 USD,
+and the suite is $50 USD on holiday sale.
 
-It is designed to help producers create a sense of dimension quickly, whether for subtle room enhancement or more stylized atmospheric processing.
+The three face cards — **13 Nekral Catalyst**, **14 Clean Chaos** and
+**15 All-State Leylines** — are the System cards from Eternal Dungeon,
+and that pack is free on itch:
+[Eternal Dungeon — Volume II Part Two: System Cards (FREE)](https://garebearproductionz.itch.io/eternal-dungeon-volume-ii-part-two-system-cards).
 
-SpaceMaid's three face cards — Nekral Catalyst, Clean Chaos and All-State Leylines — are the System cards from Eternal Dungeon, and that pack is free on itch: [Eternal Dungeon — Volume II Part Two: System Cards (FREE)](https://garebearproductionz.itch.io/eternal-dungeon-volume-ii-part-two-system-cards).
+## Modes
 
-## What SpaceMaid Does
+| Mode | Engine | Character |
+|---|---|---|
+| Space | 8-line FDN | The big default wash |
+| Hall Long | 8-line FDN, larger set | Long hall, sparse early reflections |
+| Spring | Dispersive allpass springs | Twangy tank, near-mono |
+| Room | 8-line FDN, small set | Tight room, dense early reflections |
+| Chamber | 8-line FDN | Echo chamber balance |
+| Plate | Dattorro figure-eight tank | Bright, dense plate |
+| Cathedral | 8-line FDN, largest set | Very long, dark |
+| Ambience | 8-line FDN, small set | Short ambience, early-heavy |
+| Gated | FDN + gate envelope | Tail cut by the input envelope |
+| Shimmer | FDN + octave-up feedback | Rising shimmer tail |
+| Freeze | FDN, RT60 to infinity | Held tail with a safety limiter |
 
-SpaceMaid focuses on the spatial side of mixing:
+## Controls
 
-- ambience
-- depth
-- width
-- movement
-- atmosphere
-- space around sounds
+- **Dry/Wet** with a preset-change **lock**
+- **Decay** (RT60, 0.1–30 s), **Size**, **Pre-delay** (0–250 ms)
+- **Damping** (bipolar: negative darkens the tail over time, positive
+  thins the low end), **Diffusion**, **Early/Late** balance
+- **Wet FX** on the tail only: Pitch (vibrato), Chorus, Flanger, Phaser,
+  with Depth, Rate (Hz) and pre/post-wet placement
+- **FX Rack** (header button, drawer over the bottom panel): eight wet
+  modules that stack in series — Pitch, Chorus, Flanger, Phaser, Echo
+  (ping-pong, 40–900 ms), Tremolo, Crush and Ring, with the
+  Crush control at the end of the drawer (bit-depth/sample-hold
+  at its exact approved Auto-protected signal point, one big
+  Amount knob only — no second
+  Hold dial and no auto spectrum meter; internal Hold follows
+  the exact approved Auto-protected setup — 40 through Amount
+  70%, then rising to 80 at Amount 100%)
+  — each with its own on/off plate and Amount + Rate/Time/Freq dials
+  (Crush: Amount only),
+  and one Rack Post placement switch for the whole rack. Every module
+  defaults off, so existing presets and sessions sound exactly as
+  approved until a module is switched on; the dry stays clean.
+  No rack card (Gary, 2026-12-23): the module strips use the
+  full drawer width, and while the rack is open the panel colour
+  switches to the rack's pale gold (accent, dials, arrows,
+  backdrop void and glow); closing eases it back to the reverb
+  state's colour. Colour only — opening the rack writes no
+  parameter and can never overwrite the reverb setup.
+- **Synth Rack** (header button beside FX RACK, same drawer,
+  mutually exclusive view): eight wet synth modules that stack in
+  series after the reverb — Fold (soft-fold harmonic layer), Drive (saturation layer),
+  PWM (pulse tremolo), Detune (chorus), Ring (carrier), Gate
+  (trance gate), Sweep (LFO lowpass) and Octave (additive band-limited
+  octave-up layer under the untouched wet signal) — each with on/off plate and Amount + Rate/Tone/Freq/Brightness dials, all
+  default off so the approved tail is bit-identical until switched
+  on; Mod Defeat covers it too. No rack card: while the Synth
+  Rack is open the panel colour switches to its mint, and closing
+  eases it back to the reverb state's colour.
+- **Drive** distortion on the reverb input, 3-band wet **EQ**, **HP/LP**
+  filters pre or post
+- **Width**, **Duck** (tail ducks under the dry signal), **Mono Below**
+  crossover, **In/Out** gain
+- **Feature toggles**: Harmonics auto scaler (harmonic lift that
+  scales itself against tail level), Duck, Freeze hold, Mono Low,
+  Width Lock, Mod Defeat, Early Refl, Tail Only audition and
+  Auto Band spacing (default on: eight bands meter the wet tail
+  and crowded bands are spaced back when everything is stacked,
+  so the field does not topple into clash; normal levels are
+  untouched, and Crush is exempt -- Auto Band spaces the rest of
+  the stack around it without dulling or reshaping Crush) with
+  its AUTO resonator meter under DRY/WET/TAIL
 
-It is intended to be useful both as a practical mix tool and as a creative effect.
+Parameters are smoothed per sample with critically damped
+(zero-initial-slope) smoothers, module on/off is a crossfade
+separate from Amount (never a hard switch, never a jump to a
+delayed copy), Freeze ramps in place on the ringing tail,
+placement changes crossfade between warm instances, and mode
+switches crossfade between engine voices.
+Clean switching — no click, no level swell, no state reset when any
+button is pressed mid-song — is a measured requirement, verified at
+the switch sample, not an assumption (see the Clean switching
+section of [docs/PAPER.md](docs/PAPER.md)). Reported latency
+is **0 samples** — there is no oversampling or lookahead anywhere;
+pre-delay is a feature of the wet path, not latency. Measured RT60, CPU,
+aliasing and invariance figures are in
+[docs/MEASUREMENTS.md](docs/MEASUREMENTS.md); the design rationale is in
+[docs/PAPER.md](docs/PAPER.md); an honest wins/losses comparison with
+Cymatics Space is in [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
-## Intended Use Cases
+## Editor states
 
-- adding depth to vocals and instruments
-- creating ambience
-- widening and opening up elements
-- building atmosphere
-- placing sounds in a mix more naturally
-- creative spatial design
+The editor is a full-screen live animation with the controls floating
+on it in dark panels. Three states — **13 Nekral Catalyst** (green
+orbital rings), **14 Clean Chaos** (white constellation) and **15
+All-State Leylines** (purple network) — each pair a face card with an
+animation. The cartoon arrows switch sets and reset the pair to that
+set's own card and animation as a safeguard; afterwards any animation
+can be paired with any face card from the selectors, with an unpaired
+indicator showing whenever the mix differs from the set. The
+full-screen expand square sits above the card, its right edge in
+line with the card's right edge, clear of the art. The Leylines live face is the purple leyline
+network with atom-orbit ellipses turning around the card, cyan nodes
+travelling the orbits and a glowing nucleus, exactly as in the
+tutorial video. Dials are
+matte black knobs ringed by small round LED dots that light up to the
+value in the state colour, with a numeric readout under every dial,
+and the preset browser lists factory presets with their category
+right-aligned.
 
-## Core Design Goals
+## Building
 
-- fast results
-- intuitive control
-- practical daily workflow
-- creative flexibility
-- useful from subtle to obvious settings
+System requirements: macOS 10.15 Catalina or later on Intel, macOS 11 or
+later on Apple silicon (universal binary), Windows or Linux for VST3 and
+Standalone. The editor is drawn on the CPU; there is no GPU or OpenGL
+requirement.
 
-## Position in the Maid Audio Lineup
+Requires CMake 3.22+ and a C++20 compiler. JUCE 8.0.5 is fetched
+automatically, or supply a local checkout:
 
-SpaceMaid is part of the Maid Audio suite, anchored by FreeEQ8:
+```sh
+cmake -S SpaceMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release
+# or: cmake -S SpaceMaidJUCE -B build -DJUCE_PATH=/path/to/JUCE
+cmake --build build --config Release
+```
 
-- **FreeEQ8** — flagship 8-band parametric EQ (anchors the suite) · [https://github.com/GareBear99/FreeEQ8](https://github.com/GareBear99/FreeEQ8)
-- **BassMaid** — low-end enhancement, sub reinforcement, tightening · [https://github.com/GareBear99/BassMaid](https://github.com/GareBear99/BassMaid)
-- **SpaceMaid** — depth, width, ambience, spatial design · [https://github.com/GareBear99/SpaceMaid](https://github.com/GareBear99/SpaceMaid) ← *you are here*
-- **GlueMaid** — mix-bus glue and cohesion · [https://github.com/GareBear99/GlueMaid](https://github.com/GareBear99/GlueMaid)
-- **MixMaid** — real-time spectral balance and mix correction · [https://github.com/GareBear99/MixMaid](https://github.com/GareBear99/MixMaid)
-- **MultiMaid** — focused multiband dynamics, non-overlapping with the rest · [https://github.com/GareBear99/MultiMaid](https://github.com/GareBear99/MultiMaid)
-- **MeterMaid** — ITU-R BS.1770-4 / EBU R128 mastering + metering suite with an octagonal target radar · [https://github.com/GareBear99/MeterMaid](https://github.com/GareBear99/MeterMaid)
-- **ChainMaid** — sidechain ducking, pumping, and trigger routing · [https://github.com/GareBear99/ChainMaid](https://github.com/GareBear99/ChainMaid)
+Formats: AU / VST3 / Standalone on macOS, VST3 / Standalone elsewhere.
+The Lite build gates the mode list and factory presets to Space, Hall
+Long and Spring: add `-DSPACEMAID_LITE=ON` when configuring.
 
-Together, the Maid Audio suite is a complete, practical mixing + mastering toolkit:
-FreeEQ8 shapes tone, BassMaid owns the low end, SpaceMaid places sources in space, GlueMaid bonds the bus, MixMaid corrects spectral balance, MultiMaid tames multiband dynamics, MeterMaid verifies the result against broadcast and streaming targets, and ChainMaid routes the dynamic interaction between tracks.
+## Measurements
 
-## Plugin Format
+```sh
+python3 tools/measure_spacemaid.py
+```
 
-SpaceMaid is built with JUCE for modern plugin workflows.
+This compiles `tools/render_harness.cpp` against the exact DSP core the
+plugin ships (`SpaceMaidJUCE/Source/ReverbDSP.h`, JUCE-independent) and
+measures RT60 per mode, latency, CPU, block-size and sample-rate
+invariance, state-recall null, ducking, freeze/shimmer/gated behaviour
+and drive aliasing. Results land in `docs/measurements.json`.
 
-Target formats include:
+## Layout
 
-- VST3
-- AU
+- `SpaceMaidJUCE/Source/ReverbDSP.h` — header-only DSP core
+- `SpaceMaidJUCE/Source/PluginProcessor.*` — host wrapper, APVTS
+  parameters, factory presets, lock-free visual feed
+- `SpaceMaidJUCE/Source/PluginEditor.*` — editor
+- `SpaceMaidJUCE/Source/LockFree.h` — triple-buffer / SPSC discipline
+  shared with GlueMaid: the audio thread never locks, allocates or waits
+  for graphics
+- `tools/` — measurement harness
+- `docs/` — paper, measurements, benchmark, roadmap
 
-## Status
+## Cards: sonic roles and analog flip
 
-SpaceMaid is under active development and refinement.
-
-Current focus includes:
-
-- DSP tuning
-- UI polish
-- workflow improvement
-- release hardening
-
-## Pricing
-
-SpaceMaid is planned as an affordable paid plugin and as part of the Maid Audio bundle.
-
-## License
-
-License details will be added / finalized in this repository.
-
-## TizWildin FREE sample packs
-
-| Pack | Description |
-|------|-------------|
-| [**TizWildin-Aurora**](https://github.com/GareBear99/TizWildin-Aurora) | 3-segment original synth melody pack with loops, stems, demo renders, and neon/cinematic phrasing |
-| [**TizWildin-Obsidian**](https://github.com/GareBear99/TizWildin-Obsidian) | Dark cinematic sample pack with choir textures, menu loops, transitions, bass, atmosphere, drums, and electric-banjo extensions |
-| [**TizWildin-Skyline**](https://github.com/GareBear99/TizWildin-Skyline) | 30 BPM-tagged synthwave and darkwave loops with generator snapshot and dark neon additions |
-| [**TizWildin-Chroma**](https://github.com/GareBear99/TizWildin-Chroma) | Multi-segment game synthwave loop sample pack from TizWildin Entertainment |
-| [**TizWildin-Chime**](https://github.com/GareBear99/TizWildin-Chime) | Multi-part 88 BPM chime collection spanning glass, void, halo, reed, and neon synthwave lanes |
-| [**Free Violin Synth Sample Kit**](https://github.com/GareBear99/Free-Violin-Synth-Sample-Kit) | Physical-model violin sample kit rendered from the Instrudio violin instrument |
-| [**Free Dark Piano Sound Kit**](https://github.com/GareBear99/Free-Dark-Piano-Sound-Kit) | 88 piano notes + dark/cinematic loops and MIDI |
-| [**Free 808 Producer Kit**](https://github.com/GareBear99/Free-808-Producer-Kit) | 94 hand-crafted 808 bass samples tuned to every chromatic key |
-| [**Free Riser Producer Kit**](https://github.com/GareBear99/Free-Riser-Producer-Kit) | 115+ risers and 63 downlifters - noise, synth, drum, FX, cinematic |
-| [**Phonk Producer Toolkit**](https://github.com/GareBear99/Phonk_Producer_Toolkit) | Drift phonk starter kit - 808s, cowbells, drums, MIDI, templates |
-| [**Free Future Bass Producer Kit**](https://github.com/GareBear99/Free-Future-Bass-Producer-Kit) | Loops, fills, drums, bass, synths, pads, and FX |
-
-### Related audio projects
-- [**VF-PlexLab**](https://github.com/GareBear99/VF-PlexLab) - VocalForge PersonaPlex Lab starter repo for a JUCE plugin + local backend + HTML tester around NVIDIA PersonaPlex.
-- [**PAP-Forge-Audio**](https://github.com/GareBear99/PAP-Forge-Audio) - Procedural Autonomous Plugins runtime for generating, branching, validating, and restoring plugin projects from natural-language sound intent.
+The face card is a sonic choice, not only a picture. 13 Nekral Catalyst
+is the dark, driven space; 14 Clean Chaos is clean, dense diffusion;
+15 All-State Leylines is the wide, late, networked tail. The role
+follows the face card even in an unpaired mix, and it steers character
+around your own knob positions rather than replacing them. Click the
+card to flip it over: the normal side is the card's V2 live face, and
+the flip side is the card's exact V1 source art, live with its
+original Eternal Dungeon effects (Volume II Part Two active-loop
+animation, 24 frames at the original 70 ms timing, embedded
+frame-for-frame unaltered — no invented backs).
+The V1 side is the analog side sonically — driven warmth, BBD-style
+modulated diffusion, or vintage wide network depending on the card —
+and clicking again flips back to the V2 live face. The turn squeezes
+the card's width only and keeps its full height, in the panel and
+full-screen (where the card keeps its portrait 500x700 shape), and
+the held V1 art fills the whole card. Switching sets
+with the arrows resets the pair and lands on the normal V2 side.
