@@ -1,5 +1,64 @@
 # Changelog
 
+## 1.0.1-alpha — Catalina lag fix + SPSC transport (2026-12-24)
+
+- Gary tested v1.0.0-alpha on Catalina: "its laggy af on
+  catalina". Measured cause: the editor repaints its whole
+  1100x700 surface at 30 Hz for the living backdrop, and every
+  unbuffered child (51 dials, toggles, selectors) re-rasterised
+  gradients, 288 rim arc strokes per dial and text on every
+  tick — ~51 ms/frame in the headless software-renderer harness,
+  1.5x the 33.3 ms tick budget, so input queued behind painting.
+- Fix, visual-preserving: dials, toggles, selectors, plate
+  buttons and arrows are buffered to image (same paint code,
+  same pixels; JUCE blits the cache until the control itself
+  changes). Accent easing now invalidates every accent-dependent
+  child explicitly and writes slider highlight colours only on
+  settle (setColour rebuilds each slider's value-box label).
+  Boot repaints visible dials only. The analog card decodes only
+  the showing face's sheet (was all three 3000x2800 sheets,
+  ~0.8 s freeze, ~100 MB retained) and pre-scales its 24 exact
+  frames to panel size once, blitting 1:1 per tick with the same
+  70 ms crossfade.
+- SPSC editor->audio chime ring and triple-buffer visual feed
+  from the Unreleased entry below ship in this release.
+  Zero-latency architecture unchanged: reported latency 0, no
+  oversampling, no lookahead. DSP core untouched
+  (ReverbDSP.h sha256 82cac16d... unchanged), so the exact
+  approved Auto-protected Crush sound cannot have moved.
+- Honest limits: ad-hoc signed, not notarized; Apple silicon
+  execution unproven beyond universal-binary inspection;
+  macOS only in this Alpha; Gary's Catalina/Ableton judgement
+  is the final lag verdict.
+
+## Unreleased — SPSC + triple-atomic transport completed, zero latency audited (2026-12-24)
+
+- Gary: "it feels like you didnt spsc spacemaid" / "spsc and
+  triple atomic buffer it and everything we do etc to get it
+  zero latency where possible now". Audit verdict: he was half
+  right. The triple buffer was real and in use (audio -> editor
+  visual feed), but `SpscRing` was defined in LockFree.h and
+  never used anywhere; the editor -> audio chime request crossed
+  threads as two loose atomics (flag + timestamp) the audio
+  thread had to pair up.
+- Fix: chime requests now travel through the bounded lock-free
+  SPSC ring (editor produces, audio consumes, request carries
+  its own arm timestamp, full ring drops). Old chime atomics
+  removed. Parameters stay host-owned atomics snapshotted per
+  block on purpose: queueing them would add automation latency.
+- Proof: new `tools/lockfree_test.cpp` passes (order, wrap,
+  full-drop, writer-laps-reader coherence, 2,000,000-item
+  two-thread stress, 0 torn frames). Zero-latency audit:
+  reported latency 0, dry impulse first non-zero sample 0 at
+  48 kHz, no oversampling/lookahead/linear-phase/FFT in the
+  signal path, block 64 vs 1024 renders bit-identical
+  (max diff 0.0). DSP core and editor untouched:
+  ReverbDSP.h sha256 82cac16d... and PluginEditor.cpp
+  5eb6b806... unchanged, so the approved Crush sound cannot
+  have moved. Not yet rebuilt in Ableton on the Mac; ARC
+  figures for this transport change owed (ARC tree carries
+  concurrent Therum work, left untouched).
+
 ## Unreleased — Crush perfect Auto-protected version, exact identity (2026-12-24)
 
 - Gary: "its still not this perfect one... it was perfect for

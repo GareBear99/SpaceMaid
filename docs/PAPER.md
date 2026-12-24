@@ -333,12 +333,28 @@ itself: it must engage and release without a discontinuity, and
 its switching is measured like every other button (see Clean
 switching above). Coefficients are cached and recomputed only when a smoothed
 control has actually moved, checked per sample so static renders pay no
-per-sample transcendentals. The editor visual feed (dry/wet/tail levels
-plus a 24-band one-pole filterbank energy estimate of the wet signal)
-is published through a triple buffer; if the UI falls behind, display
-frames are dropped, never audio. Reported latency is 0 samples:
-pre-delay and diffusion build-up are features of the wet path, not
-latency.
+per-sample transcendentals. Cross-thread transport is lock-free in both
+directions, each mechanism matched to its traffic. Audio to editor:
+the visual feed (dry/wet/tail levels plus a 24-band one-pole
+filterbank energy estimate of the wet signal) is published through
+a triple-buffered atomic snapshot, so the editor always reads one
+coherent frame and never a torn mix of two blocks; if the UI falls
+behind, display frames are dropped, never audio. Editor to audio:
+events (the startup-chime request, carrying its own arm timestamp)
+travel through a bounded single-producer/single-consumer ring with
+head and tail on separate cache lines; a full ring drops the event
+rather than blocking. Parameters deliberately do not travel through
+either mechanism: the host owns them as atomics, the audio thread
+snapshots them once per block through cached pointers, and the DSP
+smooths per sample. Queueing parameters through a ring or triple
+buffer would add up to a block of automation latency, which is the
+opposite of the zero-latency design. Both transports are exercised
+by `tools/lockfree_test.cpp` (order, wrap, full-drop, writer-laps-
+reader coherence, and a two-million-item two-thread stress with zero
+torn frames). Reported latency is 0 samples: pre-delay and
+diffusion build-up are features of the wet path, not latency, and
+there is no oversampling, lookahead, linear-phase filtering or FFT
+anywhere in the signal path.
 
 Power-on is presentation with one measured sound. On first editor
 open the panel sits non-lit briefly, then dial lines, LED rings

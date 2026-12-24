@@ -580,9 +580,9 @@ void SpaceMaidAudioProcessor::requestStartupChime() noexcept
 {
     if (chimeDone.load (std::memory_order_relaxed))
         return;
-    chimeArmMs.store (juce::Time::getMillisecondCounterHiRes(),
-                      std::memory_order_relaxed);
-    chimeArmed.store (true, std::memory_order_release);
+    // SPSC push from the editor thread; dropped if the ring is
+    // full, which can only mean the audio thread is not running.
+    chimeRequests.push ({ juce::Time::getMillisecondCounterHiRes() });
 }
 
 void SpaceMaidAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
@@ -619,10 +619,16 @@ void SpaceMaidAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer,
     // than 2.5 s expires unheard (host was not processing when
     // the panel powered on). Scaled by Out Gain (capped at unity)
     // so a turned-down SpaceMaid stays turned down.
-    if (chimeArmed.exchange (false, std::memory_order_acquire))
+    // Drain the SPSC request ring. Only the first request can ever
+    // sound (chimeDone latches), so later queued requests from
+    // editor reopens are discarded here without effect.
+    ChimeRequest chimeRequest;
+    while (chimeRequests.pop (chimeRequest))
     {
+        if (chimeDone.load (std::memory_order_relaxed))
+            continue;
         const double ageMs = juce::Time::getMillisecondCounterHiRes()
-                             - chimeArmMs.load (std::memory_order_relaxed);
+                             - chimeRequest.armMs;
         chimeDone.store (true, std::memory_order_relaxed);
         if (ageMs >= 0.0 && ageMs < 2500.0)
             startupChime.trigger();

@@ -1,8 +1,10 @@
 # SpaceMaid
 
-**Status: 1.0.0 Alpha, unreleased.** No download yet — the first
-release lands on the [releases page](https://github.com/GareBear99/SpaceMaid/releases)
-when Gary approves the exact artefact. Design paper:
+**Status: 1.0.1 Alpha.** Download the macOS universal build
+(Intel macOS 10.15+ / Apple silicon 11+) from the
+[releases page](https://github.com/GareBear99/SpaceMaid/releases).
+Ad-hoc signed, not notarized — Gatekeeper may ask once
+(right-click → Open). Design paper:
 [docs/PAPER.md](docs/PAPER.md) · Measurements:
 [docs/MEASUREMENTS.md](docs/MEASUREMENTS.md) · Benchmark:
 [docs/BENCHMARK.md](docs/BENCHMARK.md) · Roadmap:

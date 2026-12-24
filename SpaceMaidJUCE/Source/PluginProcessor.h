@@ -146,9 +146,20 @@ private:
 
     spacemaid::SpaceMaidDSP dsp;
     spacemaid::StartupChime startupChime;
-    std::atomic<bool> chimeArmed { false };
+    // Editor -> audio events travel through a bounded lock-free SPSC
+    // ring (single producer: editor/message thread; single consumer:
+    // audio thread). The request carries its own arm timestamp, so
+    // the 2.5 s expiry is measured from the editor's request, never
+    // from a second atomic the audio thread must pair with a flag.
+    // A full ring drops the request: the chime is presentation, and
+    // audio never waits for it. chimeDone stays a plain atomic
+    // because it is a one-way latch read by the editor and written
+    // once by the audio thread, not an event stream.
+    struct ChimeRequest { double armMs = 0.0; };
+    spacemaid::SpscRing<ChimeRequest, 8> chimeRequests;
     std::atomic<bool> chimeDone { false };
-    std::atomic<double> chimeArmMs { 0.0 };
+    // Audio -> editor visual frames travel through the triple
+    // buffer: one coherent frame, never torn, never blocking.
     spacemaid::TripleBuffer<VisualState> visualBuffer;
     VisualState lastVisual;
     int currentProgram = 0;

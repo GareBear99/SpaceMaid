@@ -1073,7 +1073,9 @@ SpaceMaidAudioProcessorEditor::SpaceMaidAudioProcessorEditor (
     presetNextButton.setTooltip ("Next factory preset.");
     presetPrevButton.onClick = [this] { stepPreset (-1); };
     presetNextButton.onClick = [this] { stepPreset (1); };
+    presetPrevButton.setBufferedToImage (true); // 30 Hz backdrop, see setupDial
     addAndMakeVisible (presetPrevButton);
+    presetNextButton.setBufferedToImage (true); // 30 Hz backdrop, see setupDial
     addAndMakeVisible (presetNextButton);
 
     setupToggle (lockToggle, "Lock",
@@ -1135,6 +1137,7 @@ SpaceMaidAudioProcessorEditor::SpaceMaidAudioProcessorEditor (
         // click to onStateChange and never call onClick. The drawer
         // state drives the button's toggle visual instead.
         rackButton.onClick = [this] { setRackOpen (! rackOpen); };
+        rackButton.setBufferedToImage (true); // 30 Hz backdrop, see setupDial
         addAndMakeVisible (rackButton);
         setupToggle (rackPostToggle, "Rack Post",
                      "Rack after the reverb instead of feeding into it.");
@@ -1189,6 +1192,7 @@ SpaceMaidAudioProcessorEditor::SpaceMaidAudioProcessorEditor (
             "Freq", "Rate", "Rate", "HP" };
         synthButton.setTooltip ("Synth Rack: eight wet synth modules that stack in series after the reverb. Open the Synth Rack drawer.");
         synthButton.onClick = [this] { setSynthOpen (! synthOpen); };
+        synthButton.setBufferedToImage (true); // 30 Hz backdrop, see setupDial
         addAndMakeVisible (synthButton);
         for (int i = 0; i < numSynthModules; ++i)
         {
@@ -1213,7 +1217,9 @@ SpaceMaidAudioProcessorEditor::SpaceMaidAudioProcessorEditor (
     nextArrow.setTooltip ("Next set. Switching sets resets the face card and animation to that set's pair. Right arrow key works too.");
     prevArrow.onClick = [this] { switchSet (-1); };
     nextArrow.onClick = [this] { switchSet (1); };
+    prevArrow.setBufferedToImage (true); // 30 Hz backdrop, see setupDial
     addAndMakeVisible (prevArrow);
+    nextArrow.setBufferedToImage (true); // 30 Hz backdrop, see setupDial
     addAndMakeVisible (nextArrow);
 
     // Open on the current animation state with no crossfade.
@@ -1280,6 +1286,13 @@ void SpaceMaidAudioProcessorEditor::setupDial (juce::Slider& s,
                  juce::Colours::transparentBlack);
     s.setColour (juce::Slider::textBoxHighlightColourId,
                  juce::Colour (0x554dff7a));
+    // Catalina lag fix (2026-12-24): the editor repaints at 30 Hz
+    // for the living backdrop, and an unbuffered dial re-rasterised
+    // its 288 rim arc strokes, gradients and readout on every tick
+    // even when its value had not moved. Buffering keeps the exact
+    // same paint code and pixels; JUCE blits the cached image until
+    // the dial itself is invalidated (value, accent, boot, resize).
+    s.setBufferedToImage (true);
     addAndMakeVisible (s);
 }
 
@@ -1291,6 +1304,7 @@ void SpaceMaidAudioProcessorEditor::setupToggle (juce::ToggleButton& b,
     b.setName (name);
     b.setTooltip (tooltip);
     b.setClickingTogglesState (true);
+    b.setBufferedToImage (true); // see setupDial: 30 Hz backdrop
     addAndMakeVisible (b);
 }
 
@@ -1299,6 +1313,7 @@ void SpaceMaidAudioProcessorEditor::setupCombo (juce::ComboBox& box,
 {
     box.setTooltip (tooltip);
     box.setJustificationType (juce::Justification::centredLeft);
+    box.setBufferedToImage (true); // see setupDial: 30 Hz backdrop
     addAndMakeVisible (box);
 }
 
@@ -1536,12 +1551,18 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
     {
         const float x = clamp01 ((float) ((phase - 0.30) / 2.1));
         lookAndFeel.bootProgress = x * x * (3.0f - 2.0f * x);
-        for (auto& d : mainDials) d.repaint();
-        for (auto& d : secondaryDials) d.repaint();
-        for (auto& d : rackAmtDials) d.repaint();
-        for (auto& d : rackRateDials) d.repaint();
-        for (auto& d : synthAmtDials) d.repaint();
-        for (auto& d : synthRateDials) d.repaint();
+        auto repaintVisible = [] (auto& dials)
+        {
+            for (auto& d : dials)
+                if (d.isVisible())
+                    d.repaint();
+        };
+        repaintVisible (mainDials);
+        repaintVisible (secondaryDials);
+        repaintVisible (rackAmtDials);
+        repaintVisible (rackRateDials);
+        repaintVisible (synthAmtDials);
+        repaintVisible (synthRateDials);
     }
 
     // Pull the latest visual frame. If the processor has nothing
@@ -1680,13 +1701,19 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
         lookAndFeel.accent = accentNow;
         lookAndFeel.secondary = secondaryNow;
         prevArrow.accent = nextArrow.accent = accentNow;
-        auto refreshDial = [this] (juce::Slider& dial)
+        const bool settled = accentNow == targetAccent
+                             && secondaryNow == targetSecondary;
+        auto refreshDial = [this, settled] (juce::Slider& dial)
         {
-            dial.setColour (juce::Slider::textBoxOutlineColourId,
-                            juce::Colours::transparentBlack);
-            dial.setColour (juce::Slider::textBoxHighlightColourId,
-                            accentNow.withAlpha (0.35f));
-            dial.repaint();
+            if (settled)
+            {
+                dial.setColour (juce::Slider::textBoxOutlineColourId,
+                                juce::Colours::transparentBlack);
+                dial.setColour (juce::Slider::textBoxHighlightColourId,
+                                accentNow.withAlpha (0.35f));
+            }
+            if (dial.isVisible())
+                dial.repaint();
         };
         for (auto& dial : mainDials)
             refreshDial (dial);
@@ -1700,10 +1727,32 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
             refreshDial (dial);
         for (auto& dial : synthRateDials)
             refreshDial (dial);
-        prevArrow.repaint();
-        nextArrow.repaint();
-        presetPrevButton.repaint();
-        presetNextButton.repaint();
+        // Every other accent-dependent child: buffered now, so an
+        // explicit repaint is what carries the new accent into
+        // toggles, selectors and plate buttons.
+        auto repaintVisible = [] (juce::Component& c)
+        {
+            if (c.isVisible())
+                c.repaint();
+        };
+        repaintVisible (prevArrow);
+        repaintVisible (nextArrow);
+        repaintVisible (presetPrevButton);
+        repaintVisible (presetNextButton);
+        repaintVisible (rackButton);
+        repaintVisible (synthButton);
+        repaintVisible (modeBox);
+        repaintVisible (fxTypeBox);
+        repaintVisible (faceCardBox);
+        repaintVisible (animBox);
+        repaintVisible (presetBox);
+        repaintVisible (lockToggle);
+        repaintVisible (fxPostToggle);
+        repaintVisible (filterPostToggle);
+        repaintVisible (rackPostToggle);
+        for (auto& t : featureToggles) repaintVisible (t);
+        for (auto& t : rackToggles)    repaintVisible (t);
+        for (auto& t : synthToggles)   repaintVisible (t);
     }
 
     prevArrow.tickLift();
@@ -2095,7 +2144,7 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
     // Version footer.
     g.setColour (inkSoft.withAlpha (0.75f));
     g.setFont (font (10.5f * uiScale, true));
-    g.drawText (spaced ("SPACEMAID 1.0.0 ALPHA"),
+    g.drawText (spaced ("SPACEMAID 1.0.1 ALPHA"),
                 getLocalBounds().reduced ((int) std::round (18.0f * uiScale), 0)
                     .removeFromBottom ((int) std::round (16.0f * uiScale)),
                 juce::Justification::bottomRight, false);
@@ -2576,26 +2625,43 @@ namespace
     // is global and never reset by flipping, switching sets or
     // entering full-screen, so the loop also continues across
     // those actions instead of restarting.
+    // Catalina lag fix (2026-12-24): decode only the showing
+    // face's sheet (the old static array decoded all three
+    // 3000x2800 sheets on first analog paint, a ~0.8 s freeze
+    // retaining ~100 MB), and at panel size extract the 24 frames
+    // pre-scaled to the destination once, so each 30 Hz tick blits
+    // 1:1 instead of downscaling 500x700 twice for the crossfade.
+    // Frames are extracted with the identical drawImage scaling,
+    // so the exact original frames, timing and crossfade are
+    // preserved; only when the scaling happens moves.
+    juce::Image liveSheet (int face)
+    {
+        switch (juce::jlimit (0, 2, face))
+        {
+            case 0:  return juce::ImageCache::getFromMemory (
+                         BinaryData::_13_nekral_catalyst_live_24f_png,
+                         BinaryData::_13_nekral_catalyst_live_24f_pngSize);
+            case 1:  return juce::ImageCache::getFromMemory (
+                         BinaryData::_14_clean_chaos_live_24f_png,
+                         BinaryData::_14_clean_chaos_live_24f_pngSize);
+            default: return juce::ImageCache::getFromMemory (
+                         BinaryData::_15_all_state_leylines_live_24f_png,
+                         BinaryData::_15_all_state_leylines_live_24f_pngSize);
+        }
+    }
+
+    struct LiveFrameCache
+    {
+        int face = -1, width = 0, height = 0;
+        juce::Image frames[24];
+    };
+
     void paintV1LiveArt (juce::Graphics& g, int face, double phaseSeconds,
                          juce::Rectangle<float> card)
     {
-        static const juce::Image sheet[3] = {
-            juce::ImageCache::getFromMemory (BinaryData::_13_nekral_catalyst_live_24f_png,
-                                             BinaryData::_13_nekral_catalyst_live_24f_pngSize),
-            juce::ImageCache::getFromMemory (BinaryData::_14_clean_chaos_live_24f_png,
-                                             BinaryData::_14_clean_chaos_live_24f_pngSize),
-            juce::ImageCache::getFromMemory (BinaryData::_15_all_state_leylines_live_24f_png,
-                                             BinaryData::_15_all_state_leylines_live_24f_pngSize),
-        };
-        const auto& img = sheet[juce::jlimit (0, 2, face)];
+        face = juce::jlimit (0, 2, face);
         g.setColour (juce::Colours::white);
         g.setOpacity (1.0f);
-        if (! img.isValid() || img.getWidth() < 3000 || img.getHeight() < 2800)
-        {
-            g.drawImage (v1StaticArt (face), card,
-                         juce::RectanglePlacement::centred);
-            return;
-        }
         const double framePos = phaseSeconds / 0.070;
         const int frame = ((int) std::floor (framePos)) % 24;
         const int nextFrame = (frame + 1) % 24;
@@ -2606,11 +2672,64 @@ namespace
                                       card.getHeight() / 700.0f);
         const auto dest = juce::Rectangle<float> (500.0f * scale, 700.0f * scale)
                               .withCentre (card.getCentre());
+        const int destW = (int) std::round (dest.getWidth());
+        const int destH = (int) std::round (dest.getHeight());
+        const int destX = (int) std::round (dest.getX());
+        const int destY = (int) std::round (dest.getY());
+
+        // Panel size: pre-scaled frame cache, 1:1 blits.
+        if (destW <= 320 && destH <= 448)
+        {
+            static LiveFrameCache cache;
+            if (cache.face != face || cache.width != destW
+                || cache.height != destH)
+            {
+                {
+                    const auto img = liveSheet (face);
+                    if (! img.isValid() || img.getWidth() < 3000
+                        || img.getHeight() < 2800)
+                    {
+                        g.drawImage (v1StaticArt (face), card,
+                                     juce::RectanglePlacement::centred);
+                        return;
+                    }
+                    for (int f = 0; f < 24; ++f)
+                    {
+                        juce::Image scaled (juce::Image::ARGB, destW, destH, true);
+                        juce::Graphics sg (scaled);
+                        sg.drawImage (img, 0, 0, destW, destH,
+                                      (f % 6) * 500, (f / 6) * 700, 500, 700);
+                        cache.frames[f] = scaled;
+                    }
+                }
+                cache.face = face;
+                cache.width = destW;
+                cache.height = destH;
+                // The decoded sheet is no longer needed at panel
+                // size; do not retain ~33 MB per face.
+                juce::ImageCache::releaseUnusedImages();
+            }
+            g.drawImageAt (cache.frames[frame], destX, destY);
+            if (blend > 0.001f)
+            {
+                g.setOpacity (blend);
+                g.drawImageAt (cache.frames[nextFrame], destX, destY);
+                g.setOpacity (1.0f);
+            }
+            return;
+        }
+
+        // Full-screen: direct draw from the showing face's sheet.
+        const auto img = liveSheet (face);
+        if (! img.isValid() || img.getWidth() < 3000 || img.getHeight() < 2800)
+        {
+            g.drawImage (v1StaticArt (face), card,
+                         juce::RectanglePlacement::centred);
+            return;
+        }
         auto drawFrame = [&] (int f)
         {
-            g.drawImage (img,
-                         (int) std::round (dest.getX()), (int) std::round (dest.getY()),
-                         (int) std::round (dest.getWidth()), (int) std::round (dest.getHeight()),
+            g.drawImage (img, destX, destY, destW, destH,
                          (f % 6) * 500, (f / 6) * 700, 500, 700);
         };
         drawFrame (frame);
