@@ -1,0 +1,14 @@
+SpaceMaid — Installation
+=======================
+
+Drag each item in this window onto its folder:
+  SpaceMaid.vst3       ->  VST3 Plug-Ins   (/Library/Audio/Plug-Ins/VST3)
+  SpaceMaid.component  ->  AU Components    (/Library/Audio/Plug-Ins/Components)
+  SpaceMaid.app        ->  Applications
+
+macOS may ask for your admin password for the plug-in folders.
+Prefer a per-user install? Copy the bundles instead to
+~/Library/Audio/Plug-Ins/VST3 and ~/Library/Audio/Plug-Ins/Components.
+
+Then rescan plug-ins in your DAW. Requirements: macOS 10.15 Catalina or
+newer on Intel, macOS 11 or newer on Apple silicon. No GPU required.
