@@ -11,7 +11,7 @@ if (CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_ARCHITECTURES)
   set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "macOS architectures")
 endif()
 
-project(SpaceMaid VERSION 1.0.1)
+project(SpaceMaid VERSION 1.0.2)
 
 option(SPACEMAID_LITE "Build SpaceMaid Lite (Space, Hall Long, Spring only)" OFF)
 
@@ -42,7 +42,7 @@ juce_add_plugin(SpaceMaid
     COMPANY_NAME "TizWildin Entertainment"
     BUNDLE_ID com.tizwildinentertainment.spacemaid
     PRODUCT_NAME "SpaceMaid"
-    VERSION 1.0.1
+    VERSION 1.0.2
     PLUGIN_MANUFACTURER_CODE GaBr
     PLUGIN_CODE SpMd
     FORMATS ${SPACEMAID_FORMATS}

@@ -47,6 +47,30 @@ public:
     // approved dial.
     float bootProgress = 1.0f;
 
+    // Power-on dial cache (2026-12-24 lag fix): while a dial is
+    // still illuminating, its face and machined rim are blitted
+    // from a per-size cached image instead of re-rasterising 288
+    // rim arc strokes on every timer tick. The cache is rendered
+    // by the exact settled drawing code; only the rim opacity
+    // tracks illumination, and once a dial reaches bootLocal 1
+    // the original direct drawing takes over, so the settled
+    // panel is pixel-identical to the approved panel.
+    struct DialCacheKey
+    {
+        int width, height;
+        juce::uint32 accent, secondary, scaleBits;
+        bool hero, dimmed;
+        bool operator< (const DialCacheKey& o) const
+        {
+            return std::tie (width, height, accent, secondary,
+                             scaleBits, hero, dimmed)
+                 < std::tie (o.width, o.height, o.accent, o.secondary,
+                             o.scaleBits, o.hero, o.dimmed);
+        }
+    };
+    struct DialCacheEntry { juce::Image face, rim; };
+    mutable std::map<DialCacheKey, DialCacheEntry> dialCache;
+
     void drawRotarySlider (juce::Graphics&, int x, int y, int width, int height,
                            float sliderPosProportional, float rotaryStartAngle,
                            float rotaryEndAngle, juce::Slider&) override;
@@ -274,6 +298,30 @@ private:
     // Live visual feed, smoothed on the timer so motion is fluid
     // and never strobes. Levels are linear 0..1, bands 0..1.
     double phase = 0.0;                // animation clock, seconds
+    // Wall-clock origin for phase/boot (2026-12-24 lag fix):
+    // phase used to advance 1/30 per timer callback, so when a
+    // boot frame overran the 33 ms budget the whole power-on
+    // stretched in slow motion and fell behind the startup
+    // chime, which runs in real time. Phase is now elapsed
+    // real seconds since the editor opened.
+    double editorOpenMs = 0.0;
+    float prevBootProgress = 0.0f;
+    // Cached power-on overlay gradients (bloom + scan band),
+    // rebuilt only when size or accent changes; blitting them
+    // replaces two full-screen gradient fills per boot frame.
+    juce::Image bootBloomImage, bootScanImage;
+    // Cached backdrop layers (2026-12-24 lag fix): the void
+    // linear gradient and the card glow radial gradient were
+    // re-rasterised over the whole panel every tick (~10 ms of
+    // the frame on the proxy renderer). At steady rackBlend
+    // (0 or 1 -- boot and settled, the common cases) they are
+    // blitted from cache with opacity/scale carrying the live
+    // alpha and breathing radius; during a rack colour blend
+    // the direct gradients run exactly as before.
+    juce::Image voidCache[2][3], glowCache[2][3];
+    int backdropCacheWidth = 0, backdropCacheHeight = 0;
+    juce::uint32 bootOverlayAccent = 0;
+    int bootOverlayWidth = 0, bootOverlayHeight = 0;
     float drySmooth = 0.0f, wetSmooth = 0.0f, tailSmooth = 0.0f;
     std::array<float, 24> bandSmooth {};
     std::array<float, 8> crowdSmooth {}, cutSmooth {};

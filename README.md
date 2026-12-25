@@ -37,7 +37,7 @@
   <br><br>
   <a href="https://garebear99.github.io/SpaceMaid/#downloads"><img src="https://img.shields.io/badge/📥_DOWNLOAD_NOW-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Download now" /></a>
   <br><br>
-  <a href="https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha"><img src="https://img.shields.io/badge/Alpha_v1.0.1--alpha-pre--release-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Alpha v1.0.1-alpha pre-release" /></a>
+  <a href="https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.2-alpha"><img src="https://img.shields.io/badge/Alpha_v1.0.2--alpha-pre--release-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Alpha v1.0.2-alpha pre-release" /></a>
   <br><br>
   <img src="https://img.shields.io/badge/Licence-MIT-3b82f6?style=flat" alt="MIT" />
   <img src="https://img.shields.io/badge/Formats-VST3%20%7C%20AU%20%7C%20Standalone-7c3aed?style=flat" alt="Formats" />
@@ -113,7 +113,7 @@ and that pack is free on itch: [Eternal Dungeon — Volume II Part Two: System C
 
 **[All releases →](https://github.com/GareBear99/SpaceMaid/releases)**
 
-SpaceMaid [v1.0.1-alpha](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha) is the current free
+SpaceMaid [v1.0.2-alpha](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.2-alpha) is the current free
 pre-release: the macOS universal build (Intel macOS 10.15+ / Apple silicon 11+), ad-hoc signed and not notarized — Gatekeeper may ask once (right-click → Open). The plugin can also be built from source — see [Build Instructions](#-build-instructions).
 
 | Operating system | Builds | System |
@@ -131,7 +131,7 @@ dressed up as shipped.
 AU is macOS only, as Audio Units are. Install from the DMG: drag `SpaceMaid.vst3` to VST3 Plug-Ins, `SpaceMaid.component` to AU Components and `SpaceMaid.app` to Applications, then rescan plug-ins in your DAW.
 
 <a href="#-build-instructions"><img src="https://img.shields.io/badge/🔨_Build_from_source-94a3b8?style=for-the-badge&logo=github&logoColor=white" alt="Build from source" /></a>
-<a href="https://github.com/GareBear99/SpaceMaid/releases"><img src="https://img.shields.io/badge/Releases-v1.0.1--alpha-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Releases: v1.0.1-alpha" /></a>
+<a href="https://github.com/GareBear99/SpaceMaid/releases"><img src="https://img.shields.io/badge/Releases-v1.0.2--alpha-22c55e?style=for-the-badge&logo=github&logoColor=white" alt="Releases: v1.0.2-alpha" /></a>
 
 </div>
 
@@ -153,7 +153,7 @@ The splash master built with SpaceMaid's ducked wet tail, and the [full walkthro
 | **Product** | SpaceMaid — algorithmic reverb, Lite free and standalone |
 | **Formats** | VST3 · AU · Standalone |
 | **Platforms** | macOS universal (Intel 10.15+ · Apple silicon 11+) |
-| **Version** | v1.0.1-alpha (pre-release) |
+| **Version** | v1.0.2-alpha (pre-release) |
 | **Latency** | 0 samples reported — no oversampling, no lookahead |
 | **Licence** | MIT |
 
@@ -621,7 +621,7 @@ by keeping the dry path clean.
 | | |
 |---|---|
 | **Product** | SpaceMaid — algorithmic reverb, Lite free and standalone |
-| **Version** | v1.0.1-alpha, **pre-release** |
+| **Version** | v1.0.2-alpha, **pre-release** |
 | **Formats** | VST3 · AU (macOS) · Standalone |
 | **Platforms** | macOS universal (Catalina 10.15 deployment target Intel, 11+ Apple silicon, minimum-OS verified in CI) · Windows and Linux from source |
 | **Latency** | 0 samples reported |
@@ -810,8 +810,8 @@ https://github.com/GareBear99/XyloCore
 
 ## Tester Call
 
-SpaceMaid 1.0.1 Alpha is looking for real-world DAW testers against
-the published v1.0.1-alpha pre-release builds (or a source build —
+SpaceMaid 1.0.2 Alpha is looking for real-world DAW testers against
+the published v1.0.2-alpha pre-release builds (or a source build —
 see [Build Instructions](#-build-instructions)).
 
 `auval` and pluginval strictness 5 passed for the Alpha; reports from

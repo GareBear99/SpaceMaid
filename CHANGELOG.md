@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.0.2-alpha — power-on lag fix (2026-12-24)
+
+- Gary tested v1.0.1-alpha: "its a bit better but still really
+  laggy on the power on". Measured cause, three stacked costs
+  that only exist during the 2.4 s boot sequence: every visible
+  dial was repainted on every timer tick, defeating the
+  buffered-to-image cache and re-rasterising 288 rim arc strokes
+  per dial per frame; the veil/bloom/scan overlay re-filled two
+  full-panel gradients per frame; and phase advanced 1/30 per
+  callback, so overrun frames stretched the power-on in slow
+  motion behind the real-time startup chime. Boot frame measured
+  ~59 ms median in the headless software-renderer harness against
+  a 33.3 ms budget (settled ~23 ms).
+- Fix, editor only: illuminating dials blit cached face/rim
+  layers rendered by the exact settled drawing code (rim opacity
+  tracks illumination, flash sheen added live; at bootLocal 1 the
+  original direct drawing takes over, settled panel
+  pixel-identical); only dials whose illumination changed are
+  repainted; bloom/scan gradients are cached images blitted with
+  swell as opacity; backdrop void/glow gradients are cached at
+  steady rack blend; phase and timed animations run on wall
+  clock, so the power-on completes in its designed 2.4 s in sync
+  with the chime even if a frame drops. Boot frame after:
+  24-35 ms median across the sequence on the same harness,
+  settled ~22 ms.
+- DSP untouched (ReverbDSP.h sha256 82cac16d... unchanged), so
+  the exact approved Auto-protected Crush sound cannot have
+  moved. Zero latency, no oversampling, Catalina-safe, no GPU.
+  Honest limits unchanged: ad-hoc signed, not notarized; Gary's
+  Catalina/Ableton judgement is the final power-on verdict.
+
 ## 1.0.1-alpha — Catalina lag fix + SPSC transport (2026-12-24)
 
 - Gary tested v1.0.0-alpha on Catalina: "its laggy af on

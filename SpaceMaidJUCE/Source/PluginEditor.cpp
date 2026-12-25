@@ -538,6 +538,12 @@ void SpaceMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
         }
     }
 
+    // Face and rim as callable layers so the power-on cache
+    // below can render them once per dial size with this exact
+    // code. The lambda parameters shadow illum/bootFlash, so
+    // the settled drawing is unchanged.
+    auto drawFace = [&] (juce::Graphics& g, float illum, float bootFlash)
+    {
     // Body: soft shadow, matte near-black face, thin rim.
     auto body = juce::Rectangle<float> (bodyR * 2.0f, bodyR * 2.0f).withCentre (centre);
     g.setColour (juce::Colours::black.withAlpha (0.5f));
@@ -583,6 +589,9 @@ void SpaceMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
     }
     g.restoreState();
 
+    };
+    auto drawRim = [&] (juce::Graphics& g, float illum, float bootFlash)
+    {
     // Machined rim: a hairline, as it was -- one pixel, not a
     // layered white band. The blend is in the colour, not the
     // width: the hairline reflects the state backlight (accent
@@ -645,6 +654,87 @@ void SpaceMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
                                    0.8f * scale, juce::PathStrokeType::curved,
                                    juce::PathStrokeType::rounded));
         }
+    }
+
+    };
+
+    if (bootLocal >= 1.0f)
+    {
+        // Settled dial: the exact approved direct drawing.
+        drawFace (g, illum, bootFlash);
+        drawRim (g, illum, bootFlash);
+    }
+    else
+    {
+        // Illuminating dial: blit the cached face/rim layers.
+        // Re-rasterising every dial's 288 rim arc strokes on
+        // every tick was the power-on lag (boot frame measured
+        // ~59 ms against a 33 ms budget on the proxy renderer,
+        // settled ~23 ms). The rim image is the settled rim;
+        // its opacity tracks illumination plus the flash, and
+        // reaches exactly 1 as the dial settles, where the
+        // direct drawing above takes over seamlessly.
+        juce::uint32 scaleBits = 0;
+        std::memcpy (&scaleBits, &scale, sizeof scaleBits);
+        const DialCacheKey key { width, height, accent.getARGB(),
+                                 secondary.getARGB(), scaleBits,
+                                 hero, dim < 1.0f };
+        auto it = dialCache.find (key);
+        if (it == dialCache.end())
+        {
+            if (dialCache.size() > 48)
+                dialCache.clear();
+            DialCacheEntry entry;
+            entry.face = juce::Image (juce::Image::ARGB,
+                                      width, height, true);
+            entry.rim  = juce::Image (juce::Image::ARGB,
+                                      width, height, true);
+            {
+                juce::Graphics cg (entry.face);
+                cg.setOrigin (-x, -y);
+                drawFace (cg, 1.0f, 0.0f);
+            }
+            {
+                juce::Graphics cg (entry.rim);
+                cg.setOrigin (-x, -y);
+                drawRim (cg, 1.0f, 0.0f);
+            }
+            it = dialCache.emplace (key, std::move (entry)).first;
+        }
+        g.drawImage (it->second.face, x, y, width, height,
+                     0, 0, it->second.face.getWidth(),
+                     it->second.face.getHeight());
+        // Flash sheen over the cached face: the cache carries
+        // the settled sheen, this adds the boot flash component
+        // (0.16 * bootFlash in the direct drawing) so the face
+        // still blooms as the dial illuminates.
+        if (bootFlash > 0.01f)
+        {
+            const float bodyR2 = radius * 0.76f;
+            auto body2 = juce::Rectangle<float> (bodyR2 * 2.0f, bodyR2 * 2.0f)
+                             .withCentre (centre);
+            g.saveState();
+            juce::Path clip;
+            clip.addEllipse (body2);
+            g.reduceClipRegion (clip);
+            const auto sheenColour = accent.interpolatedWith (secondary, 0.35f)
+                                         .interpolatedWith (juce::Colours::white, 0.45f);
+            juce::ColourGradient sheen (sheenColour.withAlpha (0.16f * bootFlash * dim),
+                                        centre.x - bodyR2, centre.y - bodyR2,
+                                        juce::Colours::white.withAlpha (0.0f),
+                                        centre.x + bodyR2 * 0.25f,
+                                        centre.y + bodyR2 * 0.1f, false);
+            g.setGradientFill (sheen);
+            g.fillEllipse (juce::Rectangle<float> (bodyR2 * 1.7f, bodyR2 * 1.15f)
+                               .withCentre (centre + juce::Point<float> (-bodyR2 * 0.28f,
+                                                                         -bodyR2 * 0.42f)));
+            g.restoreState();
+        }
+        g.setOpacity (clamp01 (illum + 1.1f * bootFlash));
+        g.drawImage (it->second.rim, x, y, width, height,
+                     0, 0, it->second.rim.getWidth(),
+                     it->second.rim.getHeight());
+        g.setOpacity (1.0f);
     }
 
     // Short bright tick near the rim, aligned with the lit dots.
@@ -1255,6 +1345,7 @@ SpaceMaidAudioProcessorEditor::SpaceMaidAudioProcessorEditor (
     audioProcessor.requestStartupChime();
 
     setSize (1100, 700);
+    editorOpenMs = juce::Time::getMillisecondCounterHiRes();
     startTimerHz (30);
 }
 
@@ -1540,7 +1631,18 @@ void SpaceMaidAudioProcessorEditor::mouseDown (const juce::MouseEvent& event)
 
 void SpaceMaidAudioProcessorEditor::timerCallback()
 {
-    phase += 1.0 / 30.0;
+    // Wall-clock phase (2026-12-24 power-on lag fix): advancing
+    // phase by 1/30 per callback made every timed sequence run
+    // in slow motion whenever a frame overran the budget --
+    // during boot, frames measured ~59 ms on the proxy
+    // renderer, so the 2.4 s power-on stretched toward 4 s and
+    // fell behind the real-time startup chime. Phase is now
+    // elapsed real seconds; dt is the real tick interval,
+    // clamped so a host stall cannot jump the animations.
+    const double prevPhase = phase;
+    phase = (juce::Time::getMillisecondCounterHiRes()
+             - editorOpenMs) / 1000.0;
+    const float dt = (float) juce::jlimit (0.0, 0.1, phase - prevPhase);
 
     // Power-on sequence (gentler, Gary 2026-12-23): the panel
     // sits non-lit for ~0.3 s, then illumination eases in over
@@ -1551,11 +1653,28 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
     {
         const float x = clamp01 ((float) ((phase - 0.30) / 2.1));
         lookAndFeel.bootProgress = x * x * (3.0f - 2.0f * x);
-        auto repaintVisible = [] (auto& dials)
+        // Repaint only dials whose own illumination actually
+        // changed this tick. Dials already settled (bootLocal 1)
+        // or not yet started (bootLocal 0) are static; repainting
+        // them anyway forced a full re-raster of every dial on
+        // every boot tick. The lifting veil in paintOverChildren
+        // still reveals the not-yet-started dials.
+        const float bootNow = lookAndFeel.bootProgress;
+        const float bootPrev = prevBootProgress;
+        prevBootProgress = bootNow;
+        auto repaintVisible = [bootNow, bootPrev] (auto& dials)
         {
             for (auto& d : dials)
-                if (d.isVisible())
+            {
+                if (! d.isVisible())
+                    continue;
+                const float order = (float) (double) d.getProperties()
+                                        .getWithDefault ("bootOrder", 0.0);
+                const float localNow  = clamp01 ((bootNow  - order * 0.45f) / 0.55f);
+                const float localPrev = clamp01 ((bootPrev - order * 0.45f) / 0.55f);
+                if (localNow != localPrev)
                     d.repaint();
+            }
         };
         repaintVisible (mainDials);
         repaintVisible (secondaryDials);
@@ -1611,7 +1730,7 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
         animFade = 0.0f;
     }
     if (animFade < 1.0f)
-        animFade = juce::jmin (1.0f, animFade + (1.0f / 30.0f) / 0.6f);
+        animFade = juce::jmin (1.0f, animFade + dt / 0.6f);
 
     // Clean Chaos grid activation follows the source contract:
     // audio presence activates the ordered grid into the
@@ -1656,7 +1775,7 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
     // (normal) and the exact V1 art live with its original effects (analog side).
     {
         const float target = getChoice ("cardFlip") > 0 ? 1.0f : 0.0f;
-        const float step = (1.0f / 30.0f) / 0.9f;
+        const float step = dt / 0.9f;
         flipPhase = target > flipPhase ? juce::jmin (target, flipPhase + step)
                                        : juce::jmax (target, flipPhase - step);
     }
@@ -1665,7 +1784,7 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
     // back out on close, so the backdrop travels with the accent.
     {
         const float target = (rackOpen || synthOpen) ? 1.0f : 0.0f;
-        const float step = (1.0f / 30.0f) / 0.4f;
+        const float step = dt / 0.4f;
         rackBlend = target > rackBlend ? juce::jmin (target, rackBlend + step)
                                        : juce::jmax (target, rackBlend - step);
     }
@@ -1684,9 +1803,10 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
     // Snap the last few steps: repeated integer interpolation
     // stalls a few counts short of the target, and the panel
     // colour must land exactly on the rack/state colour.
-    auto easeColour = [] (juce::Colour from, juce::Colour target)
+    const float colourEase = 1.0f - std::pow (0.86f, dt * 30.0f);
+    auto easeColour = [colourEase] (juce::Colour from, juce::Colour target)
     {
-        const auto stepped = from.interpolatedWith (target, 0.14f);
+        const auto stepped = from.interpolatedWith (target, colourEase);
         const int dist = std::abs ((int) stepped.getRed()   - (int) target.getRed())
                        + std::abs ((int) stepped.getGreen() - (int) target.getGreen())
                        + std::abs ((int) stepped.getBlue()  - (int) target.getBlue());
@@ -2063,24 +2183,82 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
         const auto voidTop = style.voidTop.interpolatedWith (rackStyle.voidTop, rackBlend);
         const auto voidBottom = style.voidBottom.interpolatedWith (rackStyle.voidBottom, rackBlend);
         const auto glowColour = style.accent.interpolatedWith (rackStyle.accent, rackBlend);
-        juce::ColourGradient voidGrad (voidTop.withAlpha (alpha),
-                                       (float) getWidth() * 0.22f, 0.0f,
-                                       voidBottom.withAlpha (alpha),
-                                       (float) getWidth() * 0.75f, (float) getHeight(),
-                                       false);
-        g.setGradientFill (voidGrad);
-        g.fillAll();
         // Slow breathing glow behind the face card.
         const auto centre = cardBounds.getCentre().toFloat();
         const float glowR = (float) juce::jmax (getWidth(), getHeight())
                             * (0.42f + 0.05f * tailSmooth
                                + 0.02f * std::sin ((float) phase * 0.4f));
-        juce::ColourGradient glow (glowColour.withAlpha (alpha * (0.10f + 0.13f * tailSmooth)),
-                                   centre.x, centre.y,
-                                   glowColour.withAlpha (0.0f),
-                                   centre.x + glowR, centre.y, true);
-        g.setGradientFill (glow);
-        g.fillRect (getLocalBounds());
+        const bool steadyBlend = rackBlend <= 0.0f || rackBlend >= 1.0f;
+        if (! steadyBlend)
+        {
+            juce::ColourGradient voidGrad (voidTop.withAlpha (alpha),
+                                           (float) getWidth() * 0.22f, 0.0f,
+                                           voidBottom.withAlpha (alpha),
+                                           (float) getWidth() * 0.75f, (float) getHeight(),
+                                           false);
+            g.setGradientFill (voidGrad);
+            g.fillAll();
+            juce::ColourGradient glow (glowColour.withAlpha (alpha * (0.10f + 0.13f * tailSmooth)),
+                                       centre.x, centre.y,
+                                       glowColour.withAlpha (0.0f),
+                                       centre.x + glowR, centre.y, true);
+            g.setGradientFill (glow);
+            g.fillRect (getLocalBounds());
+            return;
+        }
+        // Steady blend: blit the cached gradient rasters. The
+        // void cache is the exact linear gradient at alpha 1,
+        // drawn with the crossfade alpha as opacity; the glow
+        // cache is the radial gradient at its maximum alpha,
+        // scaled to the live breathing radius with opacity
+        // carrying the live tail-driven alpha.
+        if (backdropCacheWidth != getWidth()
+            || backdropCacheHeight != getHeight())
+        {
+            backdropCacheWidth = getWidth();
+            backdropCacheHeight = getHeight();
+            for (auto& row : voidCache) for (auto& im : row) im = {};
+            for (auto& row : glowCache) for (auto& im : row) im = {};
+        }
+        const int rackIdx = rackBlend >= 1.0f ? 1 : 0;
+        auto& voidImg = voidCache[rackIdx][state];
+        auto& glowImg = glowCache[rackIdx][state];
+        if (voidImg.isNull())
+        {
+            voidImg = juce::Image (juce::Image::RGB,
+                                   getWidth(), getHeight(), false);
+            juce::Graphics cg (voidImg);
+            juce::ColourGradient voidGrad (voidTop,
+                                           (float) getWidth() * 0.22f, 0.0f,
+                                           voidBottom,
+                                           (float) getWidth() * 0.75f, (float) getHeight(),
+                                           false);
+            cg.setGradientFill (voidGrad);
+            cg.fillAll();
+        }
+        const int glowD = juce::jmax (2, (int) std::round (
+            (float) juce::jmax (getWidth(), getHeight()) * 0.94f));
+        if (glowImg.isNull())
+        {
+            glowImg = juce::Image (juce::Image::ARGB, glowD, glowD, true);
+            juce::Graphics cg (glowImg);
+            juce::ColourGradient glow (glowColour.withAlpha (0.23f),
+                                       glowD * 0.5f, glowD * 0.5f,
+                                       glowColour.withAlpha (0.0f),
+                                       (float) glowD, glowD * 0.5f, true);
+            cg.setGradientFill (glow);
+            cg.fillAll();
+        }
+        g.setOpacity (alpha);
+        g.drawImageAt (voidImg, 0, 0);
+        g.setOpacity (alpha * (0.10f + 0.13f * tailSmooth) / 0.23f);
+        g.drawImage (glowImg,
+                     (int) std::round (centre.x - glowR),
+                     (int) std::round (centre.y - glowR),
+                     (int) std::round (glowR * 2.0f),
+                     (int) std::round (glowR * 2.0f),
+                     0, 0, glowD, glowD);
+        g.setOpacity (1.0f);
     };
 
     // Crossfade previous -> displayed, then stay on displayed:
@@ -2144,7 +2322,7 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
     // Version footer.
     g.setColour (inkSoft.withAlpha (0.75f));
     g.setFont (font (10.5f * uiScale, true));
-    g.drawText (spaced ("SPACEMAID 1.0.1 ALPHA"),
+    g.drawText (spaced ("SPACEMAID 1.0.2 ALPHA"),
                 getLocalBounds().reduced ((int) std::round (18.0f * uiScale), 0)
                     .removeFromBottom ((int) std::round (16.0f * uiScale)),
                 juce::Justification::bottomRight, false);
@@ -2167,24 +2345,53 @@ void SpaceMaidAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
     g.fillRect (bounds);
     const float swell = std::sin (juce::MathConstants<float>::pi
                                   * clamp01 (boot / 0.9f));
-    juce::ColourGradient bloom (
-        accentNow.withAlpha (0.07f * swell),
-        bounds.getCentreX(), bounds.getCentreY(),
-        accentNow.withAlpha (0.0f),
-        bounds.getRight(), bounds.getBottom(), true);
-    g.setGradientFill (bloom);
-    g.fillRect (bounds);
-
-    const float bandY = bounds.getY() + bounds.getHeight() * boot;
-    const float bandH = 90.0f * uiScale;
-    juce::ColourGradient scan (
-        accentNow.withAlpha (0.0f), 0.0f, bandY - bandH,
-        accentNow.withAlpha (0.0f), 0.0f, bandY + bandH, false);
-    scan.addColour (0.5, accentNow.interpolatedWith (
-                              juce::Colours::white, 0.35f)
-                              .withAlpha (0.05f * swell));
-    g.setGradientFill (scan);
-    g.fillRect (bounds.withY (bandY - bandH).withHeight (bandH * 2.0f));
+    // Bloom and scan gradients are cached images, rebuilt only
+    // on size/accent change and blitted with swell as opacity.
+    // Filling two gradients over the whole panel on every boot
+    // tick cost ~13 ms of the ~59 ms boot frame on the proxy
+    // renderer; the cached blits carry the identical gradient
+    // raster. The veil above stays a plain fill.
+    const int bandH = juce::jmax (1, (int) std::round (90.0f * uiScale));
+    if (bootOverlayWidth != getWidth()
+        || bootOverlayHeight != getHeight()
+        || bootOverlayAccent != accentNow.getARGB()
+        || bootBloomImage.isNull() || bootScanImage.isNull())
+    {
+        bootOverlayWidth = getWidth();
+        bootOverlayHeight = getHeight();
+        bootOverlayAccent = accentNow.getARGB();
+        bootBloomImage = juce::Image (juce::Image::ARGB,
+                                      getWidth(), getHeight(), true);
+        {
+            juce::Graphics cg (bootBloomImage);
+            juce::ColourGradient bloom (
+                accentNow.withAlpha (0.07f),
+                bounds.getCentreX(), bounds.getCentreY(),
+                accentNow.withAlpha (0.0f),
+                bounds.getRight(), bounds.getBottom(), true);
+            cg.setGradientFill (bloom);
+            cg.fillRect (bounds);
+        }
+        bootScanImage = juce::Image (juce::Image::ARGB,
+                                     getWidth(), bandH * 2, true);
+        {
+            juce::Graphics cg (bootScanImage);
+            juce::ColourGradient scan (
+                accentNow.withAlpha (0.0f), 0.0f, 0.0f,
+                accentNow.withAlpha (0.0f), 0.0f, (float) (bandH * 2),
+                false);
+            scan.addColour (0.5, accentNow.interpolatedWith (
+                                      juce::Colours::white, 0.35f)
+                                      .withAlpha (0.05f));
+            cg.setGradientFill (scan);
+            cg.fillRect (0, 0, getWidth(), bandH * 2);
+        }
+    }
+    g.setOpacity (swell);
+    g.drawImageAt (bootBloomImage, 0, 0);
+    const int bandY = (int) std::round (bounds.getHeight() * boot);
+    g.drawImageAt (bootScanImage, 0, bandY - bandH);
+    g.setOpacity (1.0f);
 }
 
 void SpaceMaidAudioProcessorEditor::paintAnimationState (juce::Graphics& g,
