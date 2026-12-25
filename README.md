@@ -11,6 +11,8 @@ Ad-hoc signed, not notarized — Gatekeeper may ask once
 [docs/ROADMAP.md](docs/ROADMAP.md) · Changelog:
 [CHANGELOG.md](CHANGELOG.md)
 
+**Watch:** [SpaceMaid — Full Walkthrough | Reverb, FX Rack, Synth Rack & Crush](https://youtu.be/_0l0M6CPSNs) — the 6:23 continuous tutorial walkthrough: power-on, every reverb mode and control, the face cards, the gold FX Rack with Crush, the mint Synth Rack, and both racks stacked with Auto Band.
+
 SpaceMaid is the reverb in the Maid chain: a big, musical algorithmic
 reverb built to sit with GlueMaid, FreeEQ8 and the rest of the suite
 without fighting them. The dry signal stays clean; everything colourful
