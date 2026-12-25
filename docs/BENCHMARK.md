@@ -32,7 +32,7 @@ pretends otherwise.
 | Wet modulation FX (pitch/chorus/flanger/phaser) | yes | yes | yes (modulation) | yes |
 | Stackable wet FX rack (8 modules: pitch/chorus/flanger/phaser/echo/tremolo/crush/ring) | yes | yes | no | no |
 | Wet synth rack (8 modules: fold/drive/PWM/detune/ring/gate/sweep/octave) | yes | yes | no | no |
-| Feature toggles (harmonics scaler, freeze hold, mono low, width lock, mod defeat, early refl, tail only) | yes | yes | no | no |
+| Feature toggles (harmonics scaler, freeze hold, mono low, width lock, mod defeat, early refl, tail only, Auto Band) | yes | yes | no | no |
 | Drive, wet EQ, HP/LP | yes | yes | EQ/filters | EQ/filters |
 | Published measurements | yes (this repo) | yes | no | no |
 | Price | free | $20, or $99 complete Maid suite ($50 holiday) | free | $25 |
@@ -118,6 +118,12 @@ Everything in the SpaceMaid columns is in the shipped parameter list.
   control per mode, not more modes.
 - **No AAX.** Space ships AAX for Pro Tools; SpaceMaid ships AU, VST3
   and Standalone. Pro Tools users are not served yet.
+- **Alpha artefacts are macOS only.** Windows x64 and Linux x86_64
+  VST3 and Standalone build in continuous integration, but no
+  Windows or Linux artefact is attached to the Alpha release, so
+  those users build from source until the all-platform release gate
+  is met. No competitor platform claim is made here beyond the
+  published format row above.
 - **Cathedral decay still reads short at extreme Decay.** Cathedral
   now measures 11.98 s at Decay 6.0 s against the 13.20 s panel
   number (was 8.17 s before the additive blend-loss compensation),

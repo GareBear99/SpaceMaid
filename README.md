@@ -104,11 +104,11 @@ and that pack is free on itch: [Eternal Dungeon — Volume II Part Two: System C
 
 ![SpaceMaid — every state and both racks](assets/spacemaid-everything.gif)
 
-*SpaceMaid through its states: power-on, Cathedral, the three cards, the gold FX Rack with Crush, the mint Synth Rack, and both racks stacked with Auto Band.*
+*SpaceMaid through its states: power-on, Cathedral, the three cards, the gold FX Rack with Crush, the mint Synth Rack, and both racks stacked with Auto Band. GIF and panel captures are the 1.0.0 Alpha editor; 1.0.1 changed painting and transport only, with the panel and DSP unchanged.*
 
 ### ⬇️ Download Now — Free
 
-<a href="https://github.com/GareBear99/SpaceMaid/releases"><img src="https://img.shields.io/badge/⬇_macOS_DMG_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS" /></a>
+<a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal.dmg"><img src="https://img.shields.io/badge/⬇_macOS_DMG_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS DMG" /></a>
 
 **[All releases →](https://github.com/GareBear99/SpaceMaid/releases)**
 
@@ -117,9 +117,15 @@ pre-release: the macOS universal build (Intel macOS 10.15+ / Apple silicon 11+),
 
 | Operating system | Builds | System |
 |---|---|---|
-| macOS universal | Installer DMG, VST3, AU, Standalone, SHA-256 checksums | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
-| Windows | Not attached in this Alpha — build from source | VST3 / Standalone target |
-| Linux | Not attached in this Alpha — build from source | VST3 / Standalone target |
+| macOS universal | [Installer DMG, 56.2 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal.dmg) · [VST3 zip, 18.5 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-VST3.zip) · [AU zip, 18.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-AU.zip) · [Standalone zip, 19.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-Standalone.zip) · [SHA-256 checksums](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SHA256SUMS.txt) | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
+| Windows x64 | Builds in CI; not attached in this Alpha — build from source | VST3 / Standalone |
+| Linux x86_64 | Builds in CI; not attached in this Alpha — build from source | VST3 / Standalone |
+
+This Alpha is therefore below the all-platform release standard
+adopted on 2026-12-25 — every release on all platforms, professional,
+with checksums and install guidance — and attached Windows and Linux
+artefacts are a gate for the next release, stated here rather than
+dressed up as shipped.
 
 AU is macOS only, as Audio Units are. Install from the DMG: drag `SpaceMaid.vst3` to VST3 Plug-Ins, `SpaceMaid.component` to AU Components and `SpaceMaid.app` to Applications, then rescan plug-ins in your DAW.
 
@@ -136,7 +142,7 @@ The splash master built with SpaceMaid's ducked wet tail, and the [full walkthro
 ### 💫 Thanks to our supporters
 
 <a href="https://github.com/GareBear99/SpaceMaid/stargazers">
-  <img src="http://reporoster.com/stars/dark/GareBear99/SpaceMaid" alt="Stargazers" />
+  <img src="https://reporoster.com/stars/dark/GareBear99/SpaceMaid" alt="Stargazers" />
 </a>
 
 **📊 Current Status**
@@ -326,8 +332,10 @@ Real-time safety, in brief:
 - **Continuous integration** ([`.github/workflows/build.yml`](.github/workflows/build.yml))
   builds the macOS universal AU/VST3/Standalone on a Catalina 10.15
   deployment target and verifies each Mach-O slice for architecture,
-  minimum OS and no OpenGL link, and runs the measurement harness
-  smoke render and the lock-free stress test on Linux.
+  minimum OS and no OpenGL link, builds the Linux x86_64 and Windows
+  x64 VST3 and Standalone plugins, and runs the measurement harness
+  smoke render and the lock-free stress test on Linux. The Windows
+  and Linux CI builds are not yet attached to a release.
 
 ## 🆚 How SpaceMaid Compares
 
@@ -426,8 +434,11 @@ level), Duck, Freeze hold, Mono Low, Width Lock, Mod Defeat, Early
 Refl, Tail Only audition and Auto Band spacing (default on: eight
 bands meter the wet tail and crowded bands are spaced back when
 everything is stacked, so the field does not topple into clash;
-normal levels are untouched, and Crush is exempt — Auto Band spaces
-the rest of the stack around it without dulling or reshaping Crush),
+normal levels are untouched, and Crush is exempt in default and
+post placement — Auto Band spaces the rest of the stack around it
+without dulling or reshaping Crush; in Rack Pre placement the Crush
+contribution is embedded in the engine tail before the shadow split,
+so the exemption there is gate-only, as measured in the paper),
 with its AUTO resonator meter under DRY/WET/TAIL.
 
 ### Visualization & UI

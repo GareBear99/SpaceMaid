@@ -24,9 +24,11 @@ sale.
 
 The Alpha release is macOS universal: VST3, AU and Standalone, Intel
 macOS 10.15 Catalina or later and Apple silicon macOS 11 or later,
-CPU drawing with no GPU requirement. Windows and Linux VST3 /
-Standalone are build-from-source targets and are not attached to
-this Alpha.
+CPU drawing with no GPU requirement. Windows x64 and Linux x86_64 VST3 /
+Standalone build in continuous integration but are not attached to
+this Alpha, so this Alpha does not yet meet the all-platform
+release standard; attached artefacts with checksums and install
+guidance are a gate for the next release.
 
 ### What is the latency?
 
@@ -49,10 +51,14 @@ the card to flip to its exact V1 analog side.
 
 ### Does Auto Band affect Crush?
 
-No. Auto Band spaces the rest of the stack around Crush without
-dulling or reshaping it. Crush is one big Amount knob at the end of
-the FX Rack drawer, at its exact approved Auto-protected signal
-point.
+In the default and post placement, no. Auto Band spaces the rest of
+the stack around Crush without dulling or reshaping it, by
+shadow-tail construction. In Rack Pre placement the Crush
+contribution is already embedded in the engine tail before that
+split, so there the exemption is gate-only; the measured limit is
+stated in [PAPER.md](PAPER.md). Crush is one big Amount knob at the
+end of the FX Rack drawer, at its exact approved Auto-protected
+signal point before Ring.
 
 ### How do I get support?
 
@@ -72,7 +78,11 @@ sample rate, buffer size, and steps to reproduce.
 
 ## Installation
 
-Download the DMG from the [latest release](https://github.com/GareBear99/SpaceMaid/releases),
+Download the [v1.0.1-alpha DMG (56.2 MB)](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal.dmg) — or the
+individual [VST3](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-VST3.zip), [AU](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-AU.zip) and
+[Standalone](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-Standalone.zip) zips, verified against
+[SHA256SUMS.txt](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SHA256SUMS.txt) — from the
+[v1.0.1-alpha release](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha),
 drag `SpaceMaid.vst3` to VST3 Plug-Ins, `SpaceMaid.component` to AU
 Components and `SpaceMaid.app` to Applications, then rescan plug-ins
 in your DAW. SHA-256 sums are published beside every download.

@@ -31,6 +31,30 @@
   macOS only in this Alpha; Gary's Catalina/Ableton judgement
   is the final lag verdict.
 
+## 1.0.0-alpha — first public Alpha (2026-12-24)
+
+- First public pre-release: eleven modes, three living System face
+  cards with analog flip, wet-only FX Rack and Synth Rack, Auto Band
+  spacing, ducking, mono-below, ten factory presets, and the exact
+  approved Crush presented as one big rack-end Amount knob (internal
+  Hold 40 through Amount 70%, rising to 80 at 100%; DSP signal point
+  before Ring; Auto Band exempt in default/post placement).
+- macOS universal DMG and VST3 / AU / Standalone zips with SHA-256
+  sums; Intel macOS 10.15+ / Apple silicon 11+, CPU drawing, no GPU
+  requirement, zero reported latency, no oversampling.
+- Verified for the Alpha: `auval` passed (87 parameters, ten factory
+  presets), pluginval strictness 5 passed, binary minimum OS
+  inspected at 10.15 on x86_64 and 11.0 on arm64 with no OpenGL link,
+  DSP harness finite and bounded in all eleven modes.
+- Limits stated plainly at release: ad-hoc signed and not notarized,
+  macOS only in this Alpha with Windows and Linux builds not
+  attached, and an Alpha for testing rather than a finished 1.0.
+- The dated Unreleased entries below are the development record that
+  produced the 1.0.0 and 1.0.1 Alphas, kept in order with their
+  measurements; an entry saying nothing was pushed or released
+  describes its moment, and the two Alpha entries above are the
+  release record.
+
 ## Unreleased — SPSC + triple-atomic transport completed, zero latency audited (2026-12-24)
 
 - Gary: "it feels like you didnt spsc spacemaid" / "spsc and

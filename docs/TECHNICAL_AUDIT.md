@@ -21,14 +21,18 @@ apples-to-astructure.
 ## Build
 
 `.github/workflows/build.yml` runs on push and pull request: a
-macOS job configures with a Catalina 10.15 deployment target and
-universal `x86_64;arm64` architectures, builds AU / VST3 /
-Standalone, and verifies each Mach-O slice for architecture,
-minimum OS (10.15) and no OpenGL link; a Linux job builds the
-measurement harness, runs a smoke render and the lock-free stress
-test. `.github/workflows/pages.yml` deploys `website/` to GitHub
-Pages. JUCE 8.0.5 is pinned and fetched automatically, or supplied
-locally with `-DJUCE_PATH=` / `-DJUCE_DIR=`.
+macOS job (macos-15-intel runner) configures with a Catalina 10.15
+deployment target and universal `x86_64;arm64` architectures, builds
+AU / VST3 / Standalone, and verifies each Mach-O slice for
+architecture, minimum OS and no OpenGL link; a Linux harness job
+builds the measurement harness, runs a smoke render and the
+lock-free stress test; and Linux x86_64 and Windows x64 jobs build
+the VST3 and Standalone plugins. Those Windows and Linux builds are
+CI evidence only until they are attached to a release with
+checksums and install guidance. `.github/workflows/pages.yml`
+deploys `website/` to GitHub Pages. JUCE 8.0.5 is pinned and fetched
+automatically, or supplied locally with `-DJUCE_PATH=` /
+`-DJUCE_DIR=`.
 
 ## Standards
 

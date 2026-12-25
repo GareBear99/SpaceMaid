@@ -17,6 +17,14 @@ power, Plate/Spring positive damping, preset face/flip recall). The
 superseded 2026-12-21 figures are gone; nothing below is carried over
 from an older render.
 
+Scope note (2026-12-25): this document is the 2026-12-22 measurement
+round. The racks, Auto Band spacing and Crush exemption, startup
+chime, lock-free transport and editor frame timing that shipped
+after it are measured in [PAPER.md](PAPER.md) Sections 4.7-4.10,
+5.2-5.3 and 7, and in the ARC Audio Bench SpaceMaid suite; the
+figures below are kept as the dated record they are, and the DSP
+core they measured is the core the 1.0.1 Alpha ships unchanged.
+
 Settings note: the harness renders with the default Nekral Catalyst face
 card, whose sonic role multiplies Decay by 1.15 and offsets damping by
 −0.32 around the user's controls. "Expected" is Decay × mode multiplier
@@ -225,4 +233,9 @@ JUCE 8.0.5 checkout via `-DJUCE_PATH`; the CMakeLists pins JUCE 8.0.5
 via FetchContent for a fresh clone, sets the macOS 10.15 deployment
 target and universal Intel + Apple silicon architectures before
 `project()`, and links no OpenGL (CPU drawing, no GPU requirement).
-macOS AU/VST3 verification in a DAW is still owed (see ROADMAP.md).
+Since this round, continuous integration also builds the Linux
+x86_64 and Windows x64 plugins, and the packaged macOS Alpha passed
+`auval` (87 parameters, ten factory presets) and pluginval
+strictness 5; broader host verification and the final Catalina and
+Ableton judgement remain owed (see ROADMAP.md and PAPER.md
+Section 9).

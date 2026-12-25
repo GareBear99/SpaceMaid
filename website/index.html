@@ -4,7 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SpaceMaid — Algorithmic Reverb | TizWildin Entertainment</title>
-<meta name="description" content="SpaceMaid is a zero-latency algorithmic reverb: eleven modes, three living states, ducking, mono-below, gold FX Rack, mint Synth Rack and Auto Band. Lite free and standalone for macOS.">
+<meta name="description" content="SpaceMaid is a zero-latency algorithmic reverb: eleven modes, three living states, ducking, mono-below, gold FX Rack, mint Synth Rack and Auto Band. Lite free and standalone; macOS universal Alpha, Windows and Linux builds in CI.">
+<link rel="canonical" href="https://garebear99.github.io/SpaceMaid/">
+<meta name="theme-color" content="#070512">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SpaceMaid — Algorithmic Reverb | TizWildin Entertainment">
+<meta property="og:description" content="Eleven modes, three living states, ducking, mono-below, gold FX Rack, mint Synth Rack and Auto Band. Zero reported latency, no oversampling. Lite free and standalone.">
+<meta property="og:url" content="https://garebear99.github.io/SpaceMaid/">
+<meta property="og:image" content="https://garebear99.github.io/SpaceMaid/assets/panel-leylines.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
 :root{--bg:#070512;--panel:#100a24;--panel2:#171033;--ink:#f3efff;--muted:#c9bdf2;--accent:#a78bfa;--accent2:#7c3aed;--gold:#e9c37a;--mint:#8ff5c8;--line:#33245e}
@@ -47,6 +55,10 @@ details p{color:var(--muted)}
 .more small{display:block;color:var(--muted);margin-top:4px}
 footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px;text-align:center}
 .video{display:block;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;text-decoration:none;font-weight:700}
+figure{margin:0}figcaption{color:var(--muted);font-size:13px;text-align:center;margin-top:8px}
+.table-wrap{overflow-x:auto;border-radius:12px}.table-wrap table{min-width:560px}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media (max-width:640px){dl{grid-template-columns:1fr}nav a{margin-left:10px}.hero p{font-size:16px}th,td{padding:8px 10px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -61,7 +73,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:v
 <div class="hero" id="home">
   <h1>Three states. One space.</h1>
   <p>SpaceMaid is the reverb in the Maid chain: a big, musical algorithmic reverb that keeps the dry signal clean, ducks its tail under what GlueMaid is gluing, and keeps the low tail mono so it never fights the bass chain. Zero reported latency, no oversampling, no lookahead.</p>
-  <img class="panel" src="assets/panel-leylines.jpg" width="1100" height="700" alt="SpaceMaid editor in the All-State Leylines state">
+  <figure><img class="panel" src="assets/panel-leylines.jpg" width="1100" height="700" alt="SpaceMaid editor in the All-State Leylines state"><figcaption>Panel capture from the 1.0.0 Alpha editor; 1.0.1 changed painting and transport only, with the panel and DSP unchanged.</figcaption></figure>
   <br>
   <a class="download-now" href="#downloads">DOWNLOAD NOW<small>V1.0.1-ALPHA — PRE-RELEASE</small></a>
   <div class="sub">Free Alpha · macOS universal · Intel 10.15+ / Apple silicon 11+ · VST3 / AU / Standalone</div>
@@ -81,11 +93,11 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:v
 <section id="racks">
   <h2>THE RACKS</h2>
   <div class="grid">
-    <div class="card fx"><h3>Gold FX Rack</h3><p>Eight wet modules in series — Pitch, Chorus, Flanger, Phaser, Echo, Tremolo, Ring and Crush — with Crush last, one big Amount knob only. The dry stays clean.</p></div>
+    <div class="card fx"><h3>Gold FX Rack</h3><p>Eight wet modules in series — Pitch, Chorus, Flanger, Phaser, Echo, Tremolo, Crush and Ring in the signal path, with the Crush control presented last in the drawer as one big Amount knob only, at its exact approved signal point before Ring. The dry stays clean.</p></div>
     <div class="card synth"><h3>Mint Synth Rack</h3><p>Eight wet synth modules after the reverb — Fold, Drive, PWM, Detune, Ring, Gate, Sweep and Octave — all default off, so the approved tail is bit-identical until switched on.</p></div>
     <div class="card"><h3>Auto Band</h3><p>Eight bands meter the wet tail and crowded bands are spaced back when everything is stacked. Crush is exempt: Auto Band spaces the rest of the stack around it.</p></div>
   </div>
-  <p><img class="panel" src="assets/panel-fx-rack.jpg" width="1100" height="700" alt="SpaceMaid gold FX Rack open" loading="lazy"></p>
+  <figure><img class="panel" src="assets/panel-fx-rack.jpg" width="1100" height="700" alt="SpaceMaid gold FX Rack open" loading="lazy"><figcaption>Gold FX Rack open, 1.0.0 Alpha panel capture; the 1.0.1 panel is unchanged.</figcaption></figure>
 </section>
 
 <section id="modes">
@@ -117,26 +129,32 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:v
     <dt>Verified</dt><dd>auval passed (87 parameters, ten factory presets); pluginval strictness 5 passed; measured RT60, CPU and invariance published in the repo</dd>
     <dt>Licence</dt><dd>MIT</dd>
   </dl>
-  <p>Design paper, measurements and the honest benchmark against Cymatics Space are published in the <a href="https://github.com/GareBear99/SpaceMaid">GitHub repository</a>.</p>
+  <p>Published in the <a href="https://github.com/GareBear99/SpaceMaid">GitHub repository</a>: the <a href="https://github.com/GareBear99/SpaceMaid/blob/main/docs/PAPER.md">design paper</a>, <a href="https://github.com/GareBear99/SpaceMaid/blob/main/docs/MEASUREMENTS.md">measurements</a>, the honest <a href="https://github.com/GareBear99/SpaceMaid/blob/main/docs/BENCHMARK.md">benchmark against Cymatics Space</a>, and the <a href="https://github.com/GareBear99/ARC-AudioBench/blob/main/docs/SPACEMAID_BENCHMARK_SUITE.md">ARC Audio Bench SpaceMaid suite</a>.</p>
 </section>
 
 <section id="downloads">
   <h2>DOWNLOADS</h2>
   <p id="downloadStatus">Latest release: <a href="https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha">v1.0.1-alpha</a> · pre-release. Every row below downloads its own file from that release; when a newer SpaceMaid release is published, this table updates to that version automatically.</p>
-  <table id="downloadTable">
-    <tr><th>Build</th><th>System</th><th>Download</th></tr>
-    <tr><td>Installer DMG</td><td>macOS universal</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases">Releases page</a></td></tr>
-    <tr><td>VST3 / AU / Standalone zips</td><td>macOS universal</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases">Releases page</a></td></tr>
-    <tr><td>SHA-256 checksums</td><td>—</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases">Releases page</a></td></tr>
-  </table>
-  <p>Install from the DMG: drag SpaceMaid.vst3 to VST3 Plug-Ins, SpaceMaid.component to AU Components and SpaceMaid.app to Applications, then rescan plug-ins in your DAW. The Alpha is ad-hoc signed and not notarized, so Gatekeeper may ask once (right-click → Open). Windows and Linux builds are not attached in this Alpha; the plugin builds from source.</p>
+  <div class="table-wrap"><table id="downloadTable">
+    <tr><th>Build</th><th>System</th><th>Size</th><th>Download</th></tr>
+    <tr><td>Installer DMG (VST3 / AU / Standalone)</td><td>macOS universal</td><td>56.2 MB</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal.dmg">Download DMG</a></td></tr>
+    <tr><td>VST3 zip</td><td>macOS universal</td><td>18.5 MB</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-VST3.zip">Download VST3</a></td></tr>
+    <tr><td>AU zip</td><td>macOS universal</td><td>18.3 MB</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-AU.zip">Download AU</a></td></tr>
+    <tr><td>Standalone zip</td><td>macOS universal</td><td>19.3 MB</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-Standalone.zip">Download Standalone</a></td></tr>
+    <tr><td>SHA-256 checksums</td><td>—</td><td>455 B</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SHA256SUMS.txt">Download SHA256SUMS.txt</a></td></tr>
+    <tr><td>Windows VST3 / Standalone</td><td>Windows x64</td><td>—</td><td>Builds in CI; not attached in this Alpha — build from source</td></tr>
+    <tr><td>Linux VST3 / Standalone</td><td>Linux x86_64</td><td>—</td><td>Builds in CI; not attached in this Alpha — build from source</td></tr>
+  </table></div>
+  <p>Install from the DMG: drag SpaceMaid.vst3 to VST3 Plug-Ins, SpaceMaid.component to AU Components and SpaceMaid.app to Applications, then rescan plug-ins in your DAW. The Alpha is ad-hoc signed and not notarized, so Gatekeeper may ask once (right-click → Open). Windows and Linux builds compile in CI but are not attached in this Alpha, so this Alpha does not yet meet the all-platform release standard; the plugin builds from source on both, and attached Windows and Linux artefacts with checksums and install guidance are a gate for the next release.</p>
 </section>
 
 <section id="faq">
   <h2>FAQ</h2>
   <details><summary>Is Lite free?</summary><p>Yes. Lite is free and standalone, with Space, Hall Long and Spring and the full control set.</p></details>
   <details><summary>What is the latency?</summary><p>Zero samples reported. No oversampling or lookahead anywhere; pre-delay is a wet-path feature, not latency.</p></details>
-  <details><summary>Does Auto Band affect Crush?</summary><p>No. Auto Band spaces the rest of the stack around Crush without dulling or reshaping it.</p></details>
+  <details><summary>Does Auto Band affect Crush?</summary><p>In the default and post placement, no: Auto Band spaces the rest of the stack around Crush without dulling or reshaping it, by shadow-tail construction. In Rack Pre placement the Crush contribution is already embedded in the engine tail before that split, so there the exemption is gate-only; the measured limit is stated in the design paper.</p></details>
+  <details><summary>What about Windows and Linux?</summary><p>Windows x64 and Linux x86_64 VST3 and Standalone builds compile in continuous integration, but they are not attached to this Alpha release. Until attached artefacts with checksums and install guidance ship, Windows and Linux users build from source; AU is macOS only, as Audio Units are.</p></details>
+  <details><summary>Does it need a GPU?</summary><p>No. The editor is drawn on the CPU with no GPU or OpenGL requirement, and the macOS build targets Intel macOS 10.15 Catalina or later and Apple silicon macOS 11 or later.</p></details>
   <details><summary>Why does Gatekeeper ask on first open?</summary><p>The Alpha is ad-hoc signed and not notarized, so macOS may ask once (right-click → Open).</p></details>
   <details><summary>Where do I report a bug?</summary><p><a href="https://github.com/GareBear99/SpaceMaid/issues">GitHub Issues</a> — include OS, DAW, format, sample rate, buffer size and steps to reproduce.</p></details>
 </section>
@@ -147,6 +165,8 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:v
     <a href="https://garebear99.github.io/TizWildinEntertainmentHUB/">TizWildin Entertainment Hub<small>The ecosystem home</small></a>
     <a href="https://github.com/GareBear99/FreeEQ8">FreeEQ8<small>Flagship 8-band parametric EQ</small></a>
     <a href="https://garebear99.github.io/GlueMaid/">GlueMaid<small>Zero-latency bus glue compressor</small></a>
+    <a href="https://github.com/GareBear99/BassMaid">BassMaid<small>Low-end enhancement and tightening</small></a>
+    <a href="https://github.com/GareBear99/MasterMaid">MasterMaid<small>Deterministic auto-mastering</small></a>
     <a href="https://garebear99.github.io/Voxel_Audio/">Voxel Audio<small>Free RGB waveform visualizer</small></a>
     <a href="https://garebear99.github.io/BannerBass/">BannerBass<small>Waveform banner maker</small></a>
     <a href="https://garebearproductionz.itch.io/">itch.io<small>Games, packs and the free System cards</small></a>
@@ -173,6 +193,7 @@ footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:v
       if(!list||!list.length||!list[0].assets) return;
       var rel=list[0];
       status.innerHTML='Latest release: <a href="'+rel.html_url+'">'+rel.tag_name+'</a>'+(rel.prerelease?' · pre-release':'')+'. Every row below downloads its own file from that release.';
+      var hero=document.querySelector('.download-now small'); if(hero) hero.textContent=rel.tag_name.toUpperCase()+(rel.prerelease?' — PRE-RELEASE':'');
       var rows='<tr><th>Build</th><th>Size</th><th>Download</th></tr>';
       rel.assets.forEach(function(a){
         var mb=(a.size/1048576).toFixed(1)+' MB';

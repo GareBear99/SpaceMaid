@@ -28,8 +28,9 @@ and leaves tone shaping to FreeEQ8 by keeping the dry path clean.
 - Factory presets, Dry/Wet lock, state save/recall
 - Measurement suite with published RT60 / CPU / aliasing figures
 - Editor with set/face/animation states and the lock-free visual feed
-- Eight feature toggles (Harmonics auto scaler, Duck, Freeze hold,
-  Mono Low, Width Lock, Mod Defeat, Early Refl, Tail Only)
+- Nine feature toggles (Harmonics auto scaler, Duck, Freeze hold,
+  Mono Low, Width Lock, Mod Defeat, Early Refl, Tail Only, and
+  Auto Band below)
 - FX Rack: eight stackable wet modules in a drawer, pale-gold panel
   colour while open, no rack card
 - Synth Rack: eight stackable wet synth modules post-reverb, mint
@@ -75,6 +76,12 @@ and leaves tone shaping to FreeEQ8 by keeping the dry path clean.
       (v1.0.0-alpha, v1.0.1-alpha); DOWNLOAD NOW, website and
       promotionals trackers live with the release
 - [ ] Signing/notarization decision (see SIGNING.md)
-- [ ] Windows and Linux release builds attached to a release
+- [ ] All-platform professional release (standard adopted
+      2026-12-25): Windows x64 and Linux x86_64 VST3/Standalone
+      artefacts attached beside the macOS universal Catalina DMG,
+      with SHA-256 checksums, install guidance, signing limits
+      stated plainly, and site, repo, tracker, paper and ARC
+      updated live in the same pass; until then the Alpha is
+      honestly below that standard
 - [ ] Directory submissions (see SUBMISSIONS_2026.md), tracker
       updated in the same pass as every status change
