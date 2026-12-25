@@ -1,7 +1,9 @@
 # SpaceMaid Documentation
 
-- [PAPER.md](PAPER.md) — design paper: engines, wet chain, clean
-  switching, real-time transport, card roles and analog flip.
+- [PAPER.md](PAPER.md) — *SpaceMaid: A Zero-Latency Algorithmic
+  Reverb with Stackable Wet Racks and Measured Clean Switching*:
+  engines, wet chain, clean switching, real-time transport, faults
+  found by measurement, card roles and analog flip.
 - [MEASUREMENTS.md](MEASUREMENTS.md) — measured RT60, latency, CPU,
   invariance, ducking, freeze/shimmer/gated and drive aliasing.
 - [BENCHMARK.md](BENCHMARK.md) — honest comparison with Cymatics

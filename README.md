@@ -226,9 +226,11 @@ automatically to newer versions.
 
 ## 📄 Publications
 
-- **[docs/PAPER.md](docs/PAPER.md)** — *SpaceMaid — Design Paper.* Engines,
-  wet chain, clean-switching discipline, real-time transport, card
-  sonic roles and the analog flip, with references.
+- **[docs/PAPER.md](docs/PAPER.md)** — *SpaceMaid: A Zero-Latency
+  Algorithmic Reverb with Stackable Wet Racks and Measured Clean
+  Switching.* Engines, wet chain, clean-switching discipline,
+  real-time transport, faults found by measurement, card sonic
+  roles and the analog flip, with references.
 - **[docs/MEASUREMENTS.md](docs/MEASUREMENTS.md)** — measured RT60 per
   mode, latency, CPU, block-size and sample-rate invariance, state
   recall null, ducking, freeze/shimmer/gated behaviour and drive
