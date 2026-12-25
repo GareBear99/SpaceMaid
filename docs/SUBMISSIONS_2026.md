@@ -11,15 +11,21 @@ recorded only after it has been opened and checked.
 | YouTube full walkthrough | Published | 2026-12-24 | https://youtu.be/_0l0M6CPSNs |
 | Awesome Audio Plugins Dev List | Listed | 2026-12-24 | Self-maintained index, labelled as such |
 | Website (GitHub Pages) | Live | 2026-12-24 | https://garebear99.github.io/SpaceMaid/ |
-| itch.io listing | Not yet submitted | — | Packet follows the GlueMaid listing pattern |
-| Rekkerd | Not yet submitted | — | |
-| Bedroom Producers Blog | Not yet submitted | — | |
-| KVR Audio | Not yet submitted | — | |
-| OpenAudio registry | Not yet submitted | — | |
-| awesome-music-production | Not yet submitted | — | |
-| awesome-juce | Not yet submitted | — | |
-| Plugins4Free / Audio Plugins For Free | Not yet submitted | — | |
-| AlternativeTo | Not yet submitted | — | |
-| dev.to | Not yet submitted | — | |
+| itch.io listing | Packet prepared, not published | 2026-12-24 | Project slot unverified; not live |
+| Rekkerd | Submitted by email, no coverage | 2026-12-24 | Submitted is not listed and is not coverage |
+| Bedroom Producers Blog | Submitted by email (one route), no coverage | 2026-12-24 | Submitted is not listed and is not coverage |
+| KVR Audio | Packet prepared, not submitted | 2026-12-24 | Gary submits personally |
+| OpenAudio registry | Issue and automation PR pending review | 2026-12-24 | [Issue #712](https://github.com/webprofusion/OpenAudio/issues/712) and [PR #713](https://github.com/webprofusion/OpenAudio/pull/713); not listed yet |
+| awesome-music-production | PR pending review | 2026-12-24 | [PR #374](https://github.com/ad-si/awesome-music-production/pull/374); adoption caveat applies, not listed yet |
+| awesome-juce | PR pending review | 2026-12-24 | [PR #86](https://github.com/sudara/awesome-juce/pull/86); not listed yet |
+| Plugins4Free | Packet prepared, not submitted | 2026-12-24 | |
+| Audio Plugins For Free | Packet prepared, not submitted | 2026-12-24 | |
+| AlternativeTo | Packet prepared, not submitted | 2026-12-24 | |
+| dev.to | Packet prepared, not published | 2026-12-24 | |
+| Threads | Queued | 2026-12-24 | Scheduled for 2026-12-25T20:42Z; not posted yet |
+| Nostr | Queued for Mac publish | 2026-12-24 | Not published yet |
+| Bluesky | Packet prepared, Mac queue insertion owed | 2026-12-24 | Not posted yet |
 
-No third-party press coverage yet.
+No third-party press coverage yet. A submission, a pending pull
+request, a prepared packet or a queued post is not a listing and is
+not coverage, and none of those states is presented here as either.

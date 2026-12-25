@@ -18,7 +18,26 @@ same pass as every status change.
 
 None yet. Nothing here is dressed up as coverage it does not have.
 
-## Pending routes
+## Submitted or pending (not coverage, not listed)
+
+| Where | Entry | Status | Date |
+|---|---|---|---|
+| Rekkerd | Email submission | Submitted, no coverage | 2026-12-24 |
+| Bedroom Producers Blog | Email submission (one route) | Submitted, no coverage | 2026-12-24 |
+| OpenAudio | [Issue #712](https://github.com/webprofusion/OpenAudio/issues/712) and [automation PR #713](https://github.com/webprofusion/OpenAudio/pull/713) | Pending review, not listed | 2026-12-24 |
+| awesome-music-production | [PR #374](https://github.com/ad-si/awesome-music-production/pull/374) | Pending review, adoption caveat, not listed | 2026-12-24 |
+| awesome-juce | [PR #86](https://github.com/sudara/awesome-juce/pull/86) | Pending review, not listed | 2026-12-24 |
+
+## Prepared or queued (not submitted or not published)
+
+KVR Audio (packet prepared, Gary submits personally), itch.io
+(packet prepared, not published, project slot unverified), dev.to
+(packet prepared, not published), and AlternativeTo, Plugins4Free
+and Audio Plugins For Free (packets prepared, not submitted) were
+all prepared on 2026-12-24. Threads is queued for
+2026-12-25T20:42Z, Nostr is queued for Mac publish, and the Bluesky
+packet still owes Mac queue insertion, so none of those posts is
+live yet.
 
 See [SUBMISSIONS_2026.md](SUBMISSIONS_2026.md) for every route and
 its status.

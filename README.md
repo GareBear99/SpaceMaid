@@ -207,6 +207,20 @@ as third-party validation.
 | **Awesome Audio Plugins Dev List** | [SpaceMaid entry](https://github.com/GareBear99/awesome-audio-plugins-dev) — self-maintained index | EN |
 | **YouTube** | [SpaceMaid Full Walkthrough](https://youtu.be/_0l0M6CPSNs) — own channel | EN |
 
+Submitted or pending as of 2026-12-24, which is not a listing and is
+not coverage: Rekkerd and Bedroom Producers Blog were submitted by
+email with no coverage yet; the OpenAudio
+[issue #712](https://github.com/webprofusion/OpenAudio/issues/712)
+and [automation PR #713](https://github.com/webprofusion/OpenAudio/pull/713),
+the awesome-music-production
+[PR #374](https://github.com/ad-si/awesome-music-production/pull/374)
+(with an adoption caveat) and the awesome-juce
+[PR #86](https://github.com/sudara/awesome-juce/pull/86) are pending
+review. KVR Audio, itch.io, dev.to, AlternativeTo, Plugins4Free and
+Audio Plugins For Free packets are prepared but not submitted or not
+published, and Threads, Nostr and Bluesky posts are queued or still
+owe queue insertion, as recorded in the submission tracker.
+
 ### Worth being straight about
 
 - The Alpha is macOS only; Windows and Linux builds are not attached.
