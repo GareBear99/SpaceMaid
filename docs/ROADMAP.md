@@ -21,7 +21,7 @@ another: SpaceMaid ducks under the dry signal GlueMaid is gluing, keeps
 its low tail mono below the crossover so it never fights the bass chain,
 and leaves tone shaping to FreeEQ8 by keeping the dry path clean.
 
-## Done (1.0.0 Alpha, unreleased)
+## Done (1.0.1 Alpha, released as pre-release)
 
 - FDN / plate / spring engines, 11 modes, wet FX chain, drive, EQ,
   filters, width, ducking, mono-below
@@ -31,13 +31,20 @@ and leaves tone shaping to FreeEQ8 by keeping the dry path clean.
 - Eight feature toggles (Harmonics auto scaler, Duck, Freeze hold,
   Mono Low, Width Lock, Mod Defeat, Early Refl, Tail Only)
 - FX Rack: eight stackable wet modules in a drawer, pale-gold panel
-  colour while open, no rack card (Gary, 2026-12-23)
+  colour while open, no rack card
 - Synth Rack: eight stackable wet synth modules post-reverb, mint
   panel colour while open, no rack card; Octave additive
   band-limited octave layer (rectify version replaced)
 - Clean-switching research and paper section: smoothing +
   crossfade-law + state-preservation discipline for every button,
   racks non-conflictive by separate state and fixed wet-leg order
+- Auto Band spacing (default on, Crush exempt), startup chime,
+  exact approved Auto-protected Crush as one rack-end Amount knob
+- SPSC + triple-atomic lock-free transport completed; Catalina
+  editor lag fix shipped in v1.0.1-alpha with DSP untouched
+- Full walkthrough video, website, README at FreeEQ8/GlueMaid par:
+  panel captures, everything GIF, badges, FAQ, signing and
+  submission trackers
 
 ## Next
 
@@ -50,7 +57,7 @@ and leaves tone shaping to FreeEQ8 by keeping the dry path clean.
 - [ ] The single pickup place for Full
 - [x] Catalina deployment target (10.15), universal Intel + Apple
       silicon, no GPU requirement, CI build with binary checks
-- [ ] Licence file and JUCE licence basis statement
+- [x] MIT licence file shipped; JUCE licence basis statement still owed (see SIGNING.md)
 - [ ] Editor CPU measurement on the Intel Mac mini
 - [ ] More factory presets per mode family; preset browser polish
 - [ ] Reverse mode study (pre-delay swell into the FDN) as a Full
@@ -64,6 +71,10 @@ and leaves tone shaping to FreeEQ8 by keeping the dry path clean.
 - [ ] Gary call: Lite gating — racks/toggles/Harmonics currently
       free in Lite (only modes/presets/Freeze Hold gated); confirm
       intended split before download/pricing copy publishes
-- [ ] Signing/notarization and release packaging once the sound is
-      approved; DOWNLOAD NOW badge and promotionals go up with the
-      first actual release, not before
+- [x] Alpha release packaging: macOS universal DMG + zips + SHA-256
+      (v1.0.0-alpha, v1.0.1-alpha); DOWNLOAD NOW, website and
+      promotionals trackers live with the release
+- [ ] Signing/notarization decision (see SIGNING.md)
+- [ ] Windows and Linux release builds attached to a release
+- [ ] Directory submissions (see SUBMISSIONS_2026.md), tracker
+      updated in the same pass as every status change

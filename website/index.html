@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpaceMaid — Algorithmic Reverb | TizWildin Entertainment</title>
+<meta name="description" content="SpaceMaid is a zero-latency algorithmic reverb: eleven modes, three living states, ducking, mono-below, gold FX Rack, mint Synth Rack and Auto Band. Lite free and standalone for macOS.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<style>
+:root{--bg:#070512;--panel:#100a24;--panel2:#171033;--ink:#f3efff;--muted:#c9bdf2;--accent:#a78bfa;--accent2:#7c3aed;--gold:#e9c37a;--mint:#8ff5c8;--line:#33245e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#2a1454 0%,var(--bg) 60%);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;line-height:1.55}
+a{color:var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 64px}
+header{padding:28px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-weight:800;letter-spacing:.18em}
+.brand span{border:2px solid var(--accent);border-radius:6px;padding:0 8px;color:var(--accent)}
+nav a{margin-left:18px;text-decoration:none;color:var(--muted);font-size:14px;letter-spacing:.08em}
+nav a:hover{color:var(--ink)}
+.hero{text-align:center;padding:36px 0 8px}
+.hero h1{font-size:clamp(34px,6vw,58px);margin:0 0 8px;letter-spacing:.04em}
+.hero p{color:var(--muted);max-width:760px;margin:0 auto 24px;font-size:18px}
+.panel{width:100%;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:0 30px 80px rgba(124,58,237,.35)}
+.download-now{display:inline-block;margin:28px 0 6px;background:linear-gradient(180deg,#8b5cf6,#6d28d9);color:#fff;text-decoration:none;font-weight:800;letter-spacing:.14em;padding:16px 42px;border-radius:10px;border:1px solid #a78bfa}
+.download-now small{display:block;font-weight:600;letter-spacing:.2em;font-size:11px;opacity:.85;margin-top:4px}
+.sub{color:var(--muted);font-size:14px}
+section{margin-top:56px}
+h2{letter-spacing:.16em;font-size:20px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.card h3{margin:0 0 8px}
+.card p{color:var(--muted);margin:0}
+.nekral h3{color:#4ade80}.chaos h3{color:#f8fafc}.leylines h3{color:var(--accent)}
+.fx h3{color:var(--gold)}.synth h3{color:var(--mint)}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
+th{color:var(--muted);letter-spacing:.08em;font-size:13px}
+tr:last-child td{border-bottom:none}
+dl{display:grid;grid-template-columns:180px 1fr;gap:8px 18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+dt{color:var(--muted)}dd{margin:0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--muted)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.more a{display:block;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:var(--ink)}
+.more a:hover{border-color:var(--accent)}
+.more small{display:block;color:var(--muted);margin-top:4px}
+footer{margin-top:64px;border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:14px;text-align:center}
+.video{display:block;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand">SPACE <span>MAID</span></div>
+  <nav>
+    <a href="#states">STATES</a><a href="#racks">RACKS</a><a href="#modes">MODES</a><a href="#specs">SPECS</a><a href="#downloads">DOWNLOADS</a><a href="#faq">FAQ</a>
+  </nav>
+</header>
+
+<div class="hero" id="home">
+  <h1>Three states. One space.</h1>
+  <p>SpaceMaid is the reverb in the Maid chain: a big, musical algorithmic reverb that keeps the dry signal clean, ducks its tail under what GlueMaid is gluing, and keeps the low tail mono so it never fights the bass chain. Zero reported latency, no oversampling, no lookahead.</p>
+  <img class="panel" src="assets/panel-leylines.jpg" width="1100" height="700" alt="SpaceMaid editor in the All-State Leylines state">
+  <br>
+  <a class="download-now" href="#downloads">DOWNLOAD NOW<small>V1.0.1-ALPHA — PRE-RELEASE</small></a>
+  <div class="sub">Free Alpha · macOS universal · Intel 10.15+ / Apple silicon 11+ · VST3 / AU / Standalone</div>
+</div>
+
+<section id="states">
+  <h2>THE THREE STATES</h2>
+  <div class="grid">
+    <div class="card nekral"><h3>13 Nekral Catalyst</h3><p>The dark, driven space. Orbital rings in green; the analog flip is driven warmth.</p></div>
+    <div class="card chaos"><h3>14 Clean Chaos</h3><p>Clean, dense diffusion. A white constellation; the analog flip is BBD-style modulated diffusion.</p></div>
+    <div class="card leylines"><h3>15 All-State Leylines</h3><p>The wide, late, networked tail. A purple leyline network; the analog flip is the vintage wide network.</p></div>
+  </div>
+  <p>The face card is a sonic choice, not only a picture: its role steers character around your own knob positions. Click the card to flip to its exact V1 analog side — no invented backs. The cards are the System cards from Eternal Dungeon, <a href="https://garebearproductionz.itch.io/eternal-dungeon-volume-ii-part-two-system-cards">free on itch</a>.</p>
+  <a class="video" href="https://youtu.be/_0l0M6CPSNs">▶ Watch the SpaceMaid Full Walkthrough — 6:23, one continuous take</a>
+</section>
+
+<section id="racks">
+  <h2>THE RACKS</h2>
+  <div class="grid">
+    <div class="card fx"><h3>Gold FX Rack</h3><p>Eight wet modules in series — Pitch, Chorus, Flanger, Phaser, Echo, Tremolo, Ring and Crush — with Crush last, one big Amount knob only. The dry stays clean.</p></div>
+    <div class="card synth"><h3>Mint Synth Rack</h3><p>Eight wet synth modules after the reverb — Fold, Drive, PWM, Detune, Ring, Gate, Sweep and Octave — all default off, so the approved tail is bit-identical until switched on.</p></div>
+    <div class="card"><h3>Auto Band</h3><p>Eight bands meter the wet tail and crowded bands are spaced back when everything is stacked. Crush is exempt: Auto Band spaces the rest of the stack around it.</p></div>
+  </div>
+  <p><img class="panel" src="assets/panel-fx-rack.jpg" width="1100" height="700" alt="SpaceMaid gold FX Rack open" loading="lazy"></p>
+</section>
+
+<section id="modes">
+  <h2>MODES</h2>
+  <table>
+    <tr><th>Mode</th><th>Engine</th><th>Character</th><th>Edition</th></tr>
+    <tr><td>Space</td><td>8-line FDN</td><td>The big default wash</td><td>Lite</td></tr>
+    <tr><td>Hall Long</td><td>8-line FDN, larger set</td><td>Long hall, sparse early reflections</td><td>Lite</td></tr>
+    <tr><td>Spring</td><td>Dispersive allpass springs</td><td>Twangy tank, near-mono</td><td>Lite</td></tr>
+    <tr><td>Room</td><td>8-line FDN, small set</td><td>Tight room, dense early reflections</td><td>Plus</td></tr>
+    <tr><td>Chamber</td><td>8-line FDN</td><td>Echo chamber balance</td><td>Plus</td></tr>
+    <tr><td>Plate</td><td>Dattorro figure-eight tank</td><td>Bright, dense plate</td><td>Plus</td></tr>
+    <tr><td>Cathedral</td><td>8-line FDN, largest set</td><td>Very long, dark</td><td>Plus</td></tr>
+    <tr><td>Ambience</td><td>8-line FDN, small set</td><td>Short ambience, early-heavy</td><td>Plus</td></tr>
+    <tr><td>Gated</td><td>FDN + gate envelope</td><td>Tail cut by the input envelope</td><td>Plus</td></tr>
+    <tr><td>Shimmer</td><td>FDN + octave-up feedback</td><td>Rising shimmer tail</td><td>Plus</td></tr>
+    <tr><td>Freeze</td><td>FDN, RT60 to infinity</td><td>Held tail with a safety limiter</td><td>Plus</td></tr>
+  </table>
+  <p>SpaceMaid Lite is free and standalone. Full / Plus is planned at $20 USD per plugin, the complete Maid suite at $99 USD, and the suite at $50 USD on holiday sale.</p>
+</section>
+
+<section id="specs">
+  <h2>SPECS</h2>
+  <dl>
+    <dt>Formats</dt><dd>VST3 · AU · Standalone</dd>
+    <dt>Platform</dt><dd>macOS universal — Intel 10.15 Catalina or later, Apple silicon 11 or later; CPU drawing, no GPU requirement</dd>
+    <dt>Latency</dt><dd>0 samples reported — no oversampling, no lookahead</dd>
+    <dt>Controls</dt><dd>Dry/Wet with lock, Decay, Size, Pre-delay, bipolar Damping, Diffusion, Early/Late, Width, Duck, Mono Below, Drive, wet EQ, HP/LP, wet FX, nine feature toggles</dd>
+    <dt>Verified</dt><dd>auval passed (87 parameters, ten factory presets); pluginval strictness 5 passed; measured RT60, CPU and invariance published in the repo</dd>
+    <dt>Licence</dt><dd>MIT</dd>
+  </dl>
+  <p>Design paper, measurements and the honest benchmark against Cymatics Space are published in the <a href="https://github.com/GareBear99/SpaceMaid">GitHub repository</a>.</p>
+</section>
+
+<section id="downloads">
+  <h2>DOWNLOADS</h2>
+  <p id="downloadStatus">Latest release: <a href="https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha">v1.0.1-alpha</a> · pre-release. Every row below downloads its own file from that release; when a newer SpaceMaid release is published, this table updates to that version automatically.</p>
+  <table id="downloadTable">
+    <tr><th>Build</th><th>System</th><th>Download</th></tr>
+    <tr><td>Installer DMG</td><td>macOS universal</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases">Releases page</a></td></tr>
+    <tr><td>VST3 / AU / Standalone zips</td><td>macOS universal</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases">Releases page</a></td></tr>
+    <tr><td>SHA-256 checksums</td><td>—</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases">Releases page</a></td></tr>
+  </table>
+  <p>Install from the DMG: drag SpaceMaid.vst3 to VST3 Plug-Ins, SpaceMaid.component to AU Components and SpaceMaid.app to Applications, then rescan plug-ins in your DAW. The Alpha is ad-hoc signed and not notarized, so Gatekeeper may ask once (right-click → Open). Windows and Linux builds are not attached in this Alpha; the plugin builds from source.</p>
+</section>
+
+<section id="faq">
+  <h2>FAQ</h2>
+  <details><summary>Is Lite free?</summary><p>Yes. Lite is free and standalone, with Space, Hall Long and Spring and the full control set.</p></details>
+  <details><summary>What is the latency?</summary><p>Zero samples reported. No oversampling or lookahead anywhere; pre-delay is a wet-path feature, not latency.</p></details>
+  <details><summary>Does Auto Band affect Crush?</summary><p>No. Auto Band spaces the rest of the stack around Crush without dulling or reshaping it.</p></details>
+  <details><summary>Why does Gatekeeper ask on first open?</summary><p>The Alpha is ad-hoc signed and not notarized, so macOS may ask once (right-click → Open).</p></details>
+  <details><summary>Where do I report a bug?</summary><p><a href="https://github.com/GareBear99/SpaceMaid/issues">GitHub Issues</a> — include OS, DAW, format, sample rate, buffer size and steps to reproduce.</p></details>
+</section>
+
+<section id="more">
+  <h2>MORE FROM TIZWILDIN</h2>
+  <div class="more">
+    <a href="https://garebear99.github.io/TizWildinEntertainmentHUB/">TizWildin Entertainment Hub<small>The ecosystem home</small></a>
+    <a href="https://github.com/GareBear99/FreeEQ8">FreeEQ8<small>Flagship 8-band parametric EQ</small></a>
+    <a href="https://garebear99.github.io/GlueMaid/">GlueMaid<small>Zero-latency bus glue compressor</small></a>
+    <a href="https://garebear99.github.io/Voxel_Audio/">Voxel Audio<small>Free RGB waveform visualizer</small></a>
+    <a href="https://garebear99.github.io/BannerBass/">BannerBass<small>Waveform banner maker</small></a>
+    <a href="https://garebearproductionz.itch.io/">itch.io<small>Games, packs and the free System cards</small></a>
+    <a href="https://buymeacoffee.com/garebear99">Buy Me a Coffee<small>Support development</small></a>
+    <a href="https://ko-fi.com/luciferai">Ko-fi<small>Support development</small></a>
+  </div>
+</section>
+
+<footer>
+  SpaceMaid by Gary Richard Doman / TizWildin Entertainment · MIT licence ·
+  <a href="https://github.com/GareBear99/SpaceMaid">GitHub</a> ·
+  <a href="https://soundcloud.com/tizwildin">SoundCloud</a> ·
+  <a href="https://www.youtube.com/@gfgfvmhj">YouTube</a><br>
+  Great sound shouldn't cost anything.
+</footer>
+</div>
+<script>
+(function(){
+  var table=document.getElementById('downloadTable');
+  var status=document.getElementById('downloadStatus');
+  fetch('https://api.github.com/repos/GareBear99/SpaceMaid/releases?per_page=1')
+    .then(function(r){return r.json();})
+    .then(function(list){
+      if(!list||!list.length||!list[0].assets) return;
+      var rel=list[0];
+      status.innerHTML='Latest release: <a href="'+rel.html_url+'">'+rel.tag_name+'</a>'+(rel.prerelease?' · pre-release':'')+'. Every row below downloads its own file from that release.';
+      var rows='<tr><th>Build</th><th>Size</th><th>Download</th></tr>';
+      rel.assets.forEach(function(a){
+        var mb=(a.size/1048576).toFixed(1)+' MB';
+        rows+='<tr><td>'+a.name+'</td><td>'+mb+'</td><td><a href="'+a.browser_download_url+'">Download</a></td></tr>';
+      });
+      table.innerHTML=rows;
+    })
+    .catch(function(){});
+})();
+</script>
+</body>
+</html>
