@@ -7,7 +7,7 @@ engines, ducking, mono-below crossover, two stackable wet racks and
 Auto Band spacing, at zero reported latency. Lite is free and
 standalone with Space, Hall Long and Spring; Full / Plus adds the
 remaining eight modes. The current build is the free
-[v1.0.1-alpha](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha)
+[v1.0.2-alpha](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.2-alpha)
 pre-release for macOS universal. It can also be built from source
 (see the build instructions in the [README](../README.md)).
 
@@ -25,7 +25,7 @@ sale.
 The Alpha release is macOS universal: VST3, AU and Standalone, Intel
 macOS 10.15 Catalina or later and Apple silicon macOS 11 or later,
 CPU drawing with no GPU requirement. Windows x64 and Linux x86_64 VST3 /
-Standalone build in continuous integration but are not attached to
+Standalone build in continuous integration attached in v1.0.2-alpha to
 this Alpha, so this Alpha does not yet meet the all-platform
 release standard; attached artefacts with checksums and install
 guidance are a gate for the next release.
@@ -71,18 +71,18 @@ sample rate, buffer size, and steps to reproduce.
 | Platform | Requirement |
 |---|---|
 | macOS | Universal binary, Intel 10.15 Catalina or later, Apple silicon 11 or later, no GPU requirement, VST3 / AU / Standalone |
-| Windows | VST3 / Standalone from source; not attached in this Alpha |
-| Linux | VST3 / Standalone from source; not attached in this Alpha |
+| Windows | VST3 / Standalone attached in v1.0.2-alpha |
+| Linux | VST3 / Standalone attached in v1.0.2-alpha |
 | Latency | Zero samples reported |
-| Version | v1.0.1-alpha pre-release |
+| Version | v1.0.2-alpha pre-release |
 
 ## Installation
 
-Download the [v1.0.1-alpha DMG (56.2 MB)](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal.dmg) — or the
-individual [VST3](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-VST3.zip), [AU](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-AU.zip) and
-[Standalone](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-Standalone.zip) zips, verified against
-[SHA256SUMS.txt](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SHA256SUMS.txt) — from the
-[v1.0.1-alpha release](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha),
+Download the [v1.0.2-alpha DMG (56.2 MB)](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal.dmg) — or the
+individual [VST3](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-VST3.zip), [AU](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-AU.zip) and
+[Standalone](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-Standalone.zip) zips, verified against
+[SHA256SUMS.txt](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SHA256SUMS.txt) — from the
+[v1.0.2-alpha release](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.2-alpha),
 drag `SpaceMaid.vst3` to VST3 Plug-Ins, `SpaceMaid.component` to AU
 Components and `SpaceMaid.app` to Applications, then rescan plug-ins
 in your DAW. SHA-256 sums are published beside every download.

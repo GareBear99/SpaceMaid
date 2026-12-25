@@ -12,3 +12,9 @@ Prefer a per-user install? Copy the bundles instead to
 
 Then rescan plug-ins in your DAW. Requirements: macOS 10.15 Catalina or
 newer on Intel, macOS 11 or newer on Apple silicon. No GPU required.
+
+This build is ad-hoc signed and not notarized, so Gatekeeper may ask
+once on first open: right-click the app (or the plug-in in your DAW's
+plug-in manager) and choose Open. Verify the download against
+SHA256SUMS.txt on the release page if you want certainty the file is
+the release file.

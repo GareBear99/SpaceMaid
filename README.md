@@ -109,7 +109,7 @@ and that pack is free on itch: [Eternal Dungeon — Volume II Part Two: System C
 
 ### ⬇️ Download Now — Free
 
-<a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal.dmg"><img src="https://img.shields.io/badge/⬇_macOS_DMG_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS DMG" /></a>
+<a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal.dmg"><img src="https://img.shields.io/badge/⬇_macOS_DMG_(VST3_%2F_AU_%2F_Standalone)-22c55e?style=for-the-badge&logo=apple&logoColor=white" alt="Download macOS DMG" /></a>
 
 **[All releases →](https://github.com/GareBear99/SpaceMaid/releases)**
 
@@ -118,9 +118,9 @@ pre-release: the macOS universal build (Intel macOS 10.15+ / Apple silicon 11+),
 
 | Operating system | Builds | System |
 |---|---|---|
-| macOS universal | [Installer DMG, 56.2 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal.dmg) · [VST3 zip, 18.5 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-VST3.zip) · [AU zip, 18.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-AU.zip) · [Standalone zip, 19.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SpaceMaid-v1.0.1-alpha-macOS-universal-Standalone.zip) · [SHA-256 checksums](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.1-alpha/SHA256SUMS.txt) | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
-| Windows x64 | Builds in CI; not attached in this Alpha — build from source | VST3 / Standalone |
-| Linux x86_64 | Builds in CI; not attached in this Alpha — build from source | VST3 / Standalone |
+| macOS universal | [Installer DMG, 56.2 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal.dmg) · [VST3 zip, 18.5 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-VST3.zip) · [AU zip, 18.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-AU.zip) · [Standalone zip, 19.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-Standalone.zip) · [SHA-256 checksums](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SHA256SUMS.txt) | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
+| Windows x64 | Attached in v1.0.2-alpha release | VST3 / Standalone |
+| Linux x86_64 | Attached in v1.0.2-alpha release | VST3 / Standalone |
 
 This Alpha is therefore below the all-platform release standard
 adopted on 2026-12-25 — every release on all platforms, professional,
@@ -202,7 +202,7 @@ a free reverb must prove has been permanently elevated.
 
 ## 📰 Press & Coverage
 
-No third-party press coverage yet — SpaceMaid v1.0.1-alpha is a
+No third-party press coverage yet — SpaceMaid v1.0.2-alpha is a
 pre-release, and nothing here is dressed up as coverage it does not
 have. Self-maintained pages are labelled as such and are not counted
 as third-party validation.
@@ -231,7 +231,7 @@ owe queue insertion, as recorded in the submission tracker.
 
 ### Worth being straight about
 
-- The Alpha is macOS only; Windows and Linux builds are not attached.
+- v1.0.2-alpha is all platforms: macOS universal DMG first, Windows x64, Linux x86_64.
 - Builds are ad-hoc signed, not notarized; Gatekeeper may ask once.
 - Apple silicon execution is unproven beyond universal-binary inspection.
 - The full submission tracker, with every route and its real status, is
@@ -336,7 +336,7 @@ Real-time safety, in brief:
   minimum OS and no OpenGL link, builds the Linux x86_64 and Windows
   x64 VST3 and Standalone plugins, and runs the measurement harness
   smoke render and the lock-free stress test on Linux. The Windows
-  and Linux CI builds are not yet attached to a release.
+  and Linux CI builds are attached to v1.0.2-alpha.
 
 ## 🆚 How SpaceMaid Compares
 
@@ -478,8 +478,8 @@ path, not latency.
 | Platform | Requirement |
 |---|---|
 | macOS | Universal binary, Intel macOS 10.15 Catalina or later, Apple silicon macOS 11 or later, CPU drawing, no GPU requirement, VST3 / AU / Standalone |
-| Windows | VST3 / Standalone target, build from source; not attached in this Alpha |
-| Linux | VST3 / Standalone target, build from source; not attached in this Alpha |
+| Windows | VST3 / Standalone target, attached in v1.0.2-alpha |
+| Linux | VST3 / Standalone target, attached in v1.0.2-alpha |
 | Latency | Zero samples reported |
 
 ## 🎛️ Controls
@@ -623,7 +623,7 @@ by keeping the dry path clean.
 | **Product** | SpaceMaid — algorithmic reverb, Lite free and standalone |
 | **Version** | v1.0.2-alpha, **pre-release** |
 | **Formats** | VST3 · AU (macOS) · Standalone |
-| **Platforms** | macOS universal (Catalina 10.15 deployment target Intel, 11+ Apple silicon, minimum-OS verified in CI) · Windows and Linux from source |
+| **Platforms** | macOS universal (Catalina 10.15 deployment target Intel, 11+ Apple silicon, minimum-OS verified in CI) · Windows x64 and Linux x86_64 attached |
 | **Latency** | 0 samples reported |
 | **Host verification** | `auval` and pluginval strictness 5 passed for the Alpha; broader host and Apple silicon verification still wanted |
 | **Licence** | MIT |
@@ -656,8 +656,8 @@ and measurements in [docs/PAPER.md](docs/PAPER.md) and
 - **Signing:** packaged builds carry only an ad-hoc seal and are not
   Developer ID signed or notarized; the signing decision is the
   remaining release call ([docs/SIGNING.md](docs/SIGNING.md)).
-- **Alpha platforms:** macOS only in this Alpha; Windows and Linux
-  builds are not attached. Apple silicon execution is unproven
+- **Alpha platforms:** all platforms in v1.0.2-alpha; Windows and Linux
+  builds are attached in v1.0.2-alpha. Apple silicon execution is unproven
   beyond universal-binary inspection.
 - **Extreme settings:** at very long Decay some modes read short of
   the panel number rather than running away — Cathedral measures

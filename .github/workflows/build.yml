@@ -3,6 +3,7 @@ on: [push, pull_request]
 jobs:
   macos:
     runs-on: macos-15-intel
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Configure (Catalina target, universal)
@@ -24,6 +25,7 @@ jobs:
           done
   linux-harness:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Build measurement harness
@@ -69,3 +71,12 @@ jobs:
         run: |
           cmake --build build --config Release --target SpaceMaid_VST3 -j
           cmake --build build --config Release --target SpaceMaid_Standalone -j
+      - name: Verify x64 PE binaries
+        shell: pwsh
+        run: |
+          $vst3 = Get-ChildItem -Recurse build\SpaceMaid_artefacts\Release\VST3 -Filter *.vst3 -File | Select-Object -First 1
+          $exe = "build\SpaceMaid_artefacts\Release\Standalone\SpaceMaid.exe"
+          if (-not $vst3) { throw "FAIL: no VST3 binary found" }
+          if (-not (Test-Path $exe)) { throw "FAIL: no Standalone exe found" }
+          python tools\verify_pe.py $vst3.FullName $exe
+          if ($LASTEXITCODE -ne 0) { throw "FAIL: PE verification failed" }

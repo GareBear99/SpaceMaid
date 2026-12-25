@@ -1,0 +1,364 @@
+name: release
+
+# All-platforms release pipeline (Gary, 2026-12-25: every release is
+# all platforms and professional). Builds and packages macOS universal
+# (DMG first, AU/VST3/Standalone), Windows x64 (installer EXE + zip,
+# VST3/Standalone) and Linux x86_64 (tar.gz, VST3/Standalone), then —
+# on a v* tag, or on manual dispatch with create_draft=true — creates
+# a DRAFT GitHub release with every asset plus SHA256SUMS.txt.
+# Nothing is ever published automatically: a human verifies the draft
+# assets (DMG layout, installer, checksums, install guides) and
+# publishes. Signing limits are plain: macOS ad-hoc signed, not
+# notarized; Windows unsigned (SmartScreen may warn); Linux unsigned.
+# No signing certificate exists for any platform yet — see
+# docs/SIGNING.md. Do not add signing steps that invent one.
+
+"on":
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version without leading v (e.g. 1.0.2-alpha)"
+        required: true
+        default: "1.0.2-alpha"
+      create_draft:
+        description: "Also create a draft release from the built assets"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    name: macOS universal (DMG, AU, VST3, Standalone)
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Resolve version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ inputs.version }}"
+          fi
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' \
+            || { echo "FAIL: bad version '$VERSION'"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "BASE_VERSION=${VERSION%%-*}" >> "$GITHUB_ENV"
+      - name: Configure (Catalina target, universal)
+        run: cmake -S SpaceMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15 -DCMAKE_OSX_ARCHITECTURES="x86_64;arm64" -Wno-dev
+      - name: Build AU + VST3 + Standalone
+        run: cmake --build build --config Release -j 4
+      - name: Verify bundles, ad-hoc sign, package DMG first
+        shell: bash
+        run: |
+          set -euo pipefail
+          AU_SRC=$(find build -type d -path '*/AU/SpaceMaid.component' -print -quit)
+          VST3_SRC=$(find build -type d -path '*/VST3/SpaceMaid.vst3' -print -quit)
+          APP_SRC=$(find build -type d -path '*/Standalone/SpaceMaid.app' -print -quit)
+          [ -d "$AU_SRC" ] && [ -d "$VST3_SRC" ] && [ -d "$APP_SRC" ] \
+            || { echo "FAIL: missing bundle AU=$AU_SRC VST3=$VST3_SRC APP=$APP_SRC"; exit 1; }
+          for bundle in "$AU_SRC" "$VST3_SRC" "$APP_SRC"; do
+            echo "== $bundle"
+            SHORT_VER=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$bundle/Contents/Info.plist")
+            [ "$SHORT_VER" = "$BASE_VERSION" ] \
+              || { echo "FAIL: $bundle version $SHORT_VER != $BASE_VERSION"; exit 1; }
+            find "$bundle/Contents/MacOS" -type f -maxdepth 1 | while read -r bin; do
+              file "$bin"
+              lipo -info "$bin" | grep -q x86_64
+              lipo -info "$bin" | grep -q arm64
+              otool -l "$bin" | grep -A3 LC_BUILD_VERSION | grep -q "minos 10.15"
+              if otool -L "$bin" | grep -qi OpenGL; then
+                echo "FAIL: OpenGL linked in $bin"; exit 1
+              fi
+            done
+            # Ad-hoc seal only. Not Developer ID, not notarized.
+            if ! codesign --verify --deep --strict "$bundle"; then
+              codesign --force --deep --sign - "$bundle"
+            fi
+            codesign --verify --deep --strict "$bundle"
+          done
+          mkdir -p dist dmg-staging
+          ditto "$VST3_SRC" "dmg-staging/SpaceMaid.vst3"
+          ditto "$AU_SRC" "dmg-staging/SpaceMaid.component"
+          ditto "$APP_SRC" "dmg-staging/SpaceMaid.app"
+          cp packaging/macos/INSTALL.txt dmg-staging/INSTALL.txt
+          ln -s "/Library/Audio/Plug-Ins/VST3" "dmg-staging/VST3 Plug-Ins"
+          ln -s "/Library/Audio/Plug-Ins/Components" "dmg-staging/AU Components"
+          ln -s "/Applications" "dmg-staging/Applications"
+          chmod +x packaging/macos/make_dmg.sh
+          case "$VERSION" in
+            *-alpha*) VOLNAME="SpaceMaid $BASE_VERSION Alpha" ;;
+            *-beta*) VOLNAME="SpaceMaid $BASE_VERSION Beta" ;;
+            *-rc*) VOLNAME="SpaceMaid $BASE_VERSION RC" ;;
+            *) VOLNAME="SpaceMaid $BASE_VERSION" ;;
+          esac
+          packaging/macos/make_dmg.sh \
+            --volname "$VOLNAME" \
+            --staging dmg-staging \
+            --background packaging/macos/background.png \
+            --layout packaging/macos/layout.tsv \
+            --window 720x600 \
+            --icon-size 80 \
+            --text-size 12 \
+            --out "dist/SpaceMaid-v${VERSION}-macOS-universal.dmg"
+          hdiutil verify "dist/SpaceMaid-v${VERSION}-macOS-universal.dmg"
+          ditto -c -k --keepParent "$VST3_SRC" "dist/SpaceMaid-v${VERSION}-macOS-universal-VST3.zip"
+          ditto -c -k --keepParent "$AU_SRC" "dist/SpaceMaid-v${VERSION}-macOS-universal-AU.zip"
+          ditto -c -k --keepParent "$APP_SRC" "dist/SpaceMaid-v${VERSION}-macOS-universal-Standalone.zip"
+          ls -lh dist
+          shasum -a 256 dist/*
+      - name: Upload macOS assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacemaid-macos
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  windows:
+    name: Windows x64 (installer, VST3, Standalone)
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $version = "${{ github.ref_name }}" -replace '^v',''
+          } else {
+            $version = "${{ inputs.version }}"
+          }
+          if ($version -notmatch '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$') {
+            throw "FAIL: bad version '$version'"
+          }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Configure (JUCE 8.0.5 via FetchContent, explicit x64)
+        run: cmake -S SpaceMaidJUCE -B build -A x64 -DCMAKE_BUILD_TYPE=Release -Wno-dev
+      - name: Build VST3 + Standalone
+        run: |
+          cmake --build build --config Release --target SpaceMaid_VST3 -j
+          cmake --build build --config Release --target SpaceMaid_Standalone -j
+      - name: Verify x64 PE binaries
+        shell: pwsh
+        run: |
+          $vst3 = Get-ChildItem -Recurse build\SpaceMaid_artefacts\Release\VST3 -Filter *.vst3 -File | Select-Object -First 1
+          $exe = "build\SpaceMaid_artefacts\Release\Standalone\SpaceMaid.exe"
+          if (-not $vst3) { throw "FAIL: no VST3 binary found" }
+          if (-not (Test-Path $exe)) { throw "FAIL: no Standalone exe found" }
+          python tools\verify_pe.py $vst3.FullName $exe
+          if ($LASTEXITCODE -ne 0) { throw "FAIL: PE verification failed" }
+      - name: Stage zip contents
+        shell: pwsh
+        run: |
+          $stage = "stage\SpaceMaid-v$env:VERSION-Windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage, dist | Out-Null
+          Copy-Item -Recurse "build\SpaceMaid_artefacts\Release\VST3\SpaceMaid.vst3" "$stage\SpaceMaid.vst3"
+          Copy-Item "build\SpaceMaid_artefacts\Release\Standalone\SpaceMaid.exe" "$stage\SpaceMaid.exe"
+          Copy-Item "packaging\windows\INSTALL-Windows.txt" "$stage\INSTALL-Windows.txt"
+          Copy-Item "LICENSE" "$stage\LICENSE.txt"
+          Compress-Archive -Path "$stage\*" -DestinationPath "dist\SpaceMaid-v$env:VERSION-Windows-x64.zip"
+          Get-ChildItem dist
+      - name: Build installer (Inno Setup, unsigned)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          if ($LASTEXITCODE -ne 0) { throw "FAIL: Inno Setup install failed" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "FAIL: ISCC.exe not found at $iscc" }
+          $stage = (Resolve-Path "stage\SpaceMaid-v$env:VERSION-Windows-x64").Path
+          $dist = (Resolve-Path "dist").Path
+          & $iscc "/DVersion=$env:VERSION" "/DStagingDir=$stage" "/DOutputDir=$dist" "packaging\windows\SpaceMaid.iss"
+          if ($LASTEXITCODE -ne 0) { throw "FAIL: Inno Setup compile failed" }
+          # Unsigned: no Authenticode certificate exists. SmartScreen
+          # may warn on first run; INSTALL-Windows.txt says so plainly.
+          Get-ChildItem dist | ForEach-Object {
+            $hash = (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower()
+            Write-Host "$hash  $($_.Name)"
+          }
+      - name: Upload Windows assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacemaid-windows
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  linux:
+    name: Linux x86_64 (tar.gz, VST3, Standalone)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Resolve version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ inputs.version }}"
+          fi
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' \
+            || { echo "FAIL: bad version '$VERSION'"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake file libasound2-dev libx11-dev libxext-dev \
+            libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+            libfreetype-dev libfontconfig1-dev
+      - name: Configure (JUCE 8.0.5 via FetchContent)
+        run: cmake -S SpaceMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
+      - name: Build VST3 + Standalone
+        run: |
+          cmake --build build --config Release --target SpaceMaid_VST3 -j
+          cmake --build build --config Release --target SpaceMaid_Standalone -j
+      - name: Verify x86_64 ELF, no missing libraries
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "x86_64" || { echo "FAIL: runner arch is $(uname -m)"; exit 1; }
+          SO=$(find build/SpaceMaid_artefacts/Release/VST3 -name '*.so' | head -n 1)
+          [ -n "$SO" ] || { echo "FAIL: no VST3 .so found"; exit 1; }
+          file "$SO" | grep -q 'x86-64' || { echo "FAIL: $SO is not x86-64"; exit 1; }
+          file build/SpaceMaid_artefacts/Release/Standalone/SpaceMaid | grep -q 'x86-64'
+          for bin in "$SO" build/SpaceMaid_artefacts/Release/Standalone/SpaceMaid; do
+            if ldd "$bin" | grep -q 'not found'; then
+              echo "FAIL: missing libraries for $bin"; ldd "$bin"; exit 1
+            fi
+          done
+          # Built on Ubuntu 22.04: requires glibc 2.35 or newer.
+          ldd --version | head -n 1
+      - name: Package tar.gz
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="stage/SpaceMaid-v${VERSION}-Linux-x86_64"
+          mkdir -p "$STAGE" dist
+          cp -r build/SpaceMaid_artefacts/Release/VST3/SpaceMaid.vst3 "$STAGE/"
+          cp build/SpaceMaid_artefacts/Release/Standalone/SpaceMaid "$STAGE/SpaceMaid"
+          chmod +x "$STAGE/SpaceMaid"
+          cp packaging/linux/INSTALL-Linux.txt "$STAGE/"
+          cp packaging/linux/install.sh "$STAGE/"
+          chmod +x "$STAGE/install.sh"
+          cp LICENSE "$STAGE/LICENSE.txt"
+          tar -czf "dist/SpaceMaid-v${VERSION}-Linux-x86_64.tar.gz" -C stage "SpaceMaid-v${VERSION}-Linux-x86_64"
+          ls -lh dist
+          sha256sum dist/*
+      - name: Upload Linux assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: spacemaid-linux
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 14
+
+  draft-release:
+    name: Draft release with SHA256SUMS (never auto-publishes)
+    needs: [macos, windows, linux]
+    if: github.ref_type == 'tag' || inputs.create_draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          else
+            VERSION="${{ inputs.version }}"
+          fi
+          echo "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.]+)?$' \
+            || { echo "FAIL: bad version '$VERSION'"; exit 1; }
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Download all platform assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p assets incoming
+          gh run download "${{ github.run_id }}" --repo "${{ github.repository }}" --dir incoming
+          find incoming -type f -exec cp {} assets/ \;
+          ls -lh assets
+      - name: Completeness gate and SHA256SUMS
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd assets
+          EXPECTED="SpaceMaid-v${VERSION}-macOS-universal.dmg
+          SpaceMaid-v${VERSION}-macOS-universal-VST3.zip
+          SpaceMaid-v${VERSION}-macOS-universal-AU.zip
+          SpaceMaid-v${VERSION}-macOS-universal-Standalone.zip
+          SpaceMaid-v${VERSION}-Windows-x64-Setup.exe
+          SpaceMaid-v${VERSION}-Windows-x64.zip
+          SpaceMaid-v${VERSION}-Linux-x86_64.tar.gz"
+          for f in $EXPECTED; do
+            [ -f "$f" ] || { echo "FAIL: missing asset $f"; exit 1; }
+          done
+          COUNT=$(ls -1 | wc -l)
+          [ "$COUNT" -eq 7 ] || { echo "FAIL: expected 7 assets, found $COUNT"; ls -1; exit 1; }
+          # DMG listed first, then the rest in platform order.
+          sha256sum $EXPECTED | tee SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Create draft release (human publishes after verification)
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v${VERSION}"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            echo "FAIL: release $TAG already exists; refusing to overwrite it."
+            echo "Attach these assets manually after checking what is already there."
+            exit 1
+          fi
+          PRERELEASE=""
+          case "$VERSION" in
+            *-alpha*|*-beta*|*-rc*) PRERELEASE="--prerelease" ;;
+          esac
+          cat > notes.md <<EOF
+          SpaceMaid v${VERSION} — all platforms.
+
+          | Platform | Download | Formats |
+          | --- | --- | --- |
+          | macOS universal (Intel 10.15+ / Apple silicon 11+) | Installer DMG first, plus per-format zips | VST3, AU, Standalone |
+          | Windows x64 | Setup.exe installer, plus zip | VST3, Standalone |
+          | Linux x86_64 (glibc 2.35+) | tar.gz | VST3, Standalone |
+
+          AU is macOS only, as Audio Units are. Verify downloads against
+          SHA256SUMS.txt. Signing, plainly: macOS ad-hoc signed and not
+          notarized (Gatekeeper may ask once, right-click then Open);
+          Windows unsigned (SmartScreen may warn, More info then Run
+          anyway); Linux unsigned. Install guides are inside every
+          package. Zero latency, no oversampling, no GPU requirement.
+          EOF
+          gh release create "$TAG" --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" $PRERELEASE \
+            --title "SpaceMaid v${VERSION}" --notes-file notes.md \
+            "assets/SpaceMaid-v${VERSION}-macOS-universal.dmg" \
+            "assets/SpaceMaid-v${VERSION}-macOS-universal-VST3.zip" \
+            "assets/SpaceMaid-v${VERSION}-macOS-universal-AU.zip" \
+            "assets/SpaceMaid-v${VERSION}-macOS-universal-Standalone.zip" \
+            "assets/SpaceMaid-v${VERSION}-Windows-x64-Setup.exe" \
+            "assets/SpaceMaid-v${VERSION}-Windows-x64.zip" \
+            "assets/SpaceMaid-v${VERSION}-Linux-x86_64.tar.gz" \
+            "assets/SHA256SUMS.txt"
+          gh release view "$TAG" --repo "${{ github.repository }}" \
+            --json tagName,url,isDraft,isPrerelease,assets
+          echo "DRAFT_CREATED publish only after human verification of every asset"

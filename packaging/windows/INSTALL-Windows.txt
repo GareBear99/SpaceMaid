@@ -1,0 +1,40 @@
+SpaceMaid — Installation (Windows x64)
+======================================
+
+Requirements: 64-bit Windows 10 or newer. No GPU required.
+Formats: VST3 and Standalone. (AU is macOS only, as Audio Units are.)
+
+Option 1 — Installer (recommended)
+----------------------------------
+Run SpaceMaid-v<version>-Windows-x64-Setup.exe. It installs:
+  SpaceMaid.vst3  ->  C:\Program Files\Common Files\VST3
+  SpaceMaid.exe   ->  C:\Program Files\SpaceMaid (Standalone app)
+Then rescan plug-ins in your DAW.
+
+This installer is not code-signed yet, so Windows SmartScreen may
+warn that the publisher is unknown. If you downloaded it from the
+official SpaceMaid release page and the SHA-256 checksum matches
+SHA256SUMS.txt, choose "More info" then "Run anyway".
+
+Option 2 — Zip (manual install)
+-------------------------------
+Unzip SpaceMaid-v<version>-Windows-x64.zip, then:
+  Copy the SpaceMaid.vst3 folder to
+    C:\Program Files\Common Files\VST3
+  (per-user alternative: %LOCALAPPDATA%\Programs\Common\VST3)
+  Keep SpaceMaid.exe wherever you like and run it directly.
+Then rescan plug-ins in your DAW.
+
+Verify your download (optional, recommended)
+--------------------------------------------
+In PowerShell, in the folder with the download and SHA256SUMS.txt:
+  Get-FileHash .\SpaceMaid-v<version>-Windows-x64-Setup.exe -Algorithm SHA256
+Compare the hash with the matching line in SHA256SUMS.txt.
+
+Uninstall
+---------
+Settings > Apps > SpaceMaid, or delete the SpaceMaid.vst3 folder
+from the VST3 folder above and delete SpaceMaid.exe.
+
+Support: https://github.com/GareBear99/SpaceMaid/issues
+Include your Windows version, DAW, format, sample rate and buffer size.
