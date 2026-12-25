@@ -27,6 +27,7 @@ None yet. Nothing here is dressed up as coverage it does not have.
 | OpenAudio | [Issue #712](https://github.com/webprofusion/OpenAudio/issues/712) and [automation PR #713](https://github.com/webprofusion/OpenAudio/pull/713) | Pending review, not listed | 2026-12-24 |
 | awesome-music-production | [PR #374](https://github.com/ad-si/awesome-music-production/pull/374) | Pending review, adoption caveat, not listed | 2026-12-24 |
 | awesome-juce | [PR #86](https://github.com/sudara/awesome-juce/pull/86) | Pending review, not listed | 2026-12-24 |
+| Open Audio Stack/StudioRack | [PR](https://github.com/open-audio-stack/open-audio-stack-registry/pull/1166) | Pending review, not listed, not coverage | 2026-12-25 |
 
 ## Prepared or queued (not submitted or not published)
 

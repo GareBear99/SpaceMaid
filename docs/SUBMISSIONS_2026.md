@@ -18,6 +18,7 @@ recorded only after it has been opened and checked.
 | OpenAudio registry | Issue and automation PR pending review | 2026-12-24 | [Issue #712](https://github.com/webprofusion/OpenAudio/issues/712) and [PR #713](https://github.com/webprofusion/OpenAudio/pull/713); not listed yet |
 | awesome-music-production | PR pending review | 2026-12-24 | [PR #374](https://github.com/ad-si/awesome-music-production/pull/374); adoption caveat applies, not listed yet |
 | awesome-juce | PR pending review | 2026-12-24 | [PR #86](https://github.com/sudara/awesome-juce/pull/86); not listed yet |
+| Open Audio Stack / StudioRack | PR submitted, pending maintainer review | 2026-12-25 | [PR](https://github.com/open-audio-stack/open-audio-stack-registry/pull/1166); registry entry validated locally before submission. Submitted is not listed and is not coverage |
 | Plugins4Free | Packet prepared, not submitted | 2026-12-24 | |
 | Audio Plugins For Free | Packet prepared, not submitted | 2026-12-24 | |
 | AlternativeTo | Packet prepared, not submitted | 2026-12-24 | |
