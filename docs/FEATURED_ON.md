@@ -43,3 +43,13 @@ live yet.
 
 See [SUBMISSIONS_2026.md](SUBMISSIONS_2026.md) for every route and
 its status.
+
+## Plugin lists audit — 2026-12-25
+
+LibHunt already lists SpaceMaid (auto-indexed, stats stale):
+https://www.libhunt.com/r/SpaceMaid
+
+Submitted 2026-12-25, none of these is coverage yet:
+awesome-sound-design-resources PR 148, MusicTech, Sonicstate, Sound On Sound
+News, Plugins4Free (form server error, emailed), Audio Plugins For Free.
+KVR remains a packet for Gary personally because KVR prohibits agent email.

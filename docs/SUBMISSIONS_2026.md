@@ -31,3 +31,28 @@ recorded only after it has been opened and checked.
 No third-party press coverage yet. A submission, a pending pull
 request, a prepared packet or a queued post is not a listing and is
 not coverage, and none of those states is presented here as either.
+
+## Plugin lists audit submissions — 2026-12-25
+
+Submitted is not coverage or listing. Authorship disclosed in every submission;
+macOS only, Alpha, ad-hoc signed and not notarized stated plainly; Plus planned
+and not available. No AI declared; no referral.
+
+| Outlet | Route | Date | Status |
+|---|---|---|---|
+| awesome-sound-design-resources (landscape82) | Pull request https://github.com/landscape82/awesome-sound-design-resources/pull/148 | 2026-12-25 | Submitted, open, maintainer decision pending |
+| MusicTech | News tip email to editors@musictech.com | 2026-12-25 | Submitted, editorial decision pending |
+| Sonicstate | News email to news@sonicstate.com | 2026-12-25 | Submitted, editorial decision pending |
+| Sound On Sound | Press release email to news@soundonsound.com (News only; paid forum route not used) | 2026-12-25 | Submitted, editorial decision pending |
+| Plugins4Free | Contact form returned a server mail-transport error; same submission emailed to info@plugins4free.com | 2026-12-25 | Submitted by email, listing decision pending |
+| Audio Plugins For Free | Email to info@audiopluginsforfree.com | 2026-12-25 | Submitted, listing decision pending |
+| LibHunt | Auto-indexed from GitHub, https://www.libhunt.com/r/SpaceMaid | found 2026-12-25 | Already listed; indexed stats stale |
+
+Packeted for Gary / human routes from the same audit: KVR (agent email
+prohibited by KVR), Gearspace Emerging, JUCE Marketplace, AlternativeTo
+(deferred until open beta), Product Hunt, Hacker News Show HN (hand-written
+only), Reddit, dev.to (human-written technical post only), Open Hub,
+SourceForge. Disqualified for SpaceMaid while macOS only: awesome-free-vst
+(Windows/Linux check), awesome-linuxaudio, Linux packaging, CLAP/LV2 indexes;
+plus BillyDM awesome-audio-dsp, OpenAlternative, SaaSHub under the current
+URL, and outlets with no verified submission route.
