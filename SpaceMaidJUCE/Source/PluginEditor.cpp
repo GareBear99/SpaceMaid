@@ -489,8 +489,14 @@ void SpaceMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
                            * (3.0f - 2.0f * bootLocal);
     const float illum = bootLocal >= 1.0f ? 1.0f
                                           : 0.10f + 0.90f * bootEase;
+    // Boot dimmer (Gary, 2026-12-25): the v1.0.2 boot measured
+    // essentially as bright at peak as v1.0.1 (mean luminance
+    // down ~1.7 levels, p99/max unchanged), so the flash swell
+    // itself is cut here and the veil/bloom/scan are deepened in
+    // paintOverChildren. Boot-only: at bootLocal 1 flash is
+    // exactly 0 and the settled dial is unchanged.
     const float bootFlash = bootLocal >= 1.0f ? 0.0f
-        : 0.38f * std::pow (std::sin (juce::MathConstants<float>::pi
+        : 0.22f * std::pow (std::sin (juce::MathConstants<float>::pi
                                       * bootLocal),
                             0.7f);
     const float bootSweep = bootEase; // ring lights up to here
@@ -730,7 +736,7 @@ void SpaceMaidLookAndFeel::drawRotarySlider (juce::Graphics& g, int x, int y,
                                                                          -bodyR2 * 0.42f)));
             g.restoreState();
         }
-        g.setOpacity (clamp01 (illum + 1.1f * bootFlash));
+        g.setOpacity (clamp01 (illum + 0.55f * bootFlash)); // boot dimmer: restrained rim halo
         g.drawImage (it->second.rim, x, y, width, height,
                      0, 0, it->second.rim.getWidth(),
                      it->second.rim.getHeight());
@@ -1344,6 +1350,12 @@ SpaceMaidAudioProcessorEditor::SpaceMaidAudioProcessorEditor (
     // (once per processor instance; see PluginProcessor).
     audioProcessor.requestStartupChime();
 
+    // Publish the opening animation frame through the deca swap
+    // so the first paint renders a swapped snapshot, not live
+    // producer fields.
+    publishAnimationFrame();
+    acquireAnimationFrame();
+
     setSize (1100, 700);
     editorOpenMs = juce::Time::getMillisecondCounterHiRes();
     startTimerHz (30);
@@ -1629,6 +1641,62 @@ void SpaceMaidAudioProcessorEditor::mouseDown (const juce::MouseEvent& event)
 
 //==============================================================================
 
+
+// Deca swap publication (Gary gate, 2026-12-25). The timer fills
+// a decoupled slot from its producer fields and publishes it with
+// one atomic index swap; painting acquires the newest frame and
+// renders only from that snapshot. See spacemaid::DecaSwap in
+// PluginEditor.h for why this cannot halt playback: the audio
+// thread is not a party to this mechanism in either direction.
+void SpaceMaidAudioProcessorEditor::publishAnimationFrame()
+{
+    auto& f = decaSwap.writeSlot();
+    f.seq = ++decaSeq;
+    f.phase = phase;
+    f.bootProgress = lookAndFeel.bootProgress;
+    f.drySmooth = drySmooth;
+    f.wetSmooth = wetSmooth;
+    f.tailSmooth = tailSmooth;
+    f.spaceSmooth = spaceSmooth;
+    f.bands = bandSmooth;
+    f.crowd = crowdSmooth;
+    f.cut = cutSmooth;
+    f.animFade = animFade;
+    f.flipPhase = flipPhase;
+    f.chaosProgress = chaosProgress;
+    f.rackBlend = rackBlend;
+    f.displayedAnim = displayedAnim;
+    f.previousAnim = previousAnim;
+    f.accentARGB = accentNow.getARGB();
+    f.secondaryARGB = secondaryNow.getARGB();
+    f.tailSeq = f.seq;
+    decaSwap.publish();
+}
+
+void SpaceMaidAudioProcessorEditor::acquireAnimationFrame()
+{
+    spacemaid::AnimationFrame fresh;
+    if (decaSwap.acquire (fresh))
+    {
+        renderFrame = fresh;
+        haveRenderFrame = true;
+    }
+    if (haveRenderFrame)
+    {
+        // Child dials/arrows paint between paint() and
+        // paintOverChildren() through the look-and-feel; sync it
+        // from the acquired snapshot so they too render the
+        // swapped frame, never the timer's live fields. A
+        // child-only repaint between editor paints reuses the
+        // last acquired snapshot, which is coherent by
+        // construction.
+        lookAndFeel.bootProgress = renderFrame.bootProgress;
+        lookAndFeel.accent = juce::Colour (renderFrame.accentARGB);
+        lookAndFeel.secondary = juce::Colour (renderFrame.secondaryARGB);
+        prevArrow.accent = nextArrow.accent = lookAndFeel.accent;
+    }
+}
+
 void SpaceMaidAudioProcessorEditor::timerCallback()
 {
     // Wall-clock phase (2026-12-24 power-on lag fix): advancing
@@ -1877,6 +1945,9 @@ void SpaceMaidAudioProcessorEditor::timerCallback()
 
     prevArrow.tickLift();
     nextArrow.tickLift();
+    // Publish this tick's animation frame through the deca swap;
+    // the repaint below acquires it and renders only the snapshot.
+    publishAnimationFrame();
     // The animation is the whole screen, so the whole editor
     // repaints each tick; children repaint over it in order.
     repaint();
@@ -2167,6 +2238,10 @@ void SpaceMaidAudioProcessorEditor::resized()
 
 void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
 {
+    // Deca swap: render only the newest published animation
+    // snapshot. If the timer has not published since the last
+    // paint, the previous snapshot is rendered again unchanged.
+    acquireAnimationFrame();
     if (cardFullscreen)
     {
         paintCardFullscreen (g);
@@ -2175,20 +2250,20 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
     // Void backdrop, crossfading with the animation state.
     // While a rack drawer is open the backdrop colour switches
     // to the rack colour too: void, glow and starfield blend by
-    // rackBlend.
+    // rack blend.
     const auto& rackStyle = rackStyles[activeRackStyleIndex()];
     auto paintVoid = [&] (int state, float alpha)
     {
         const auto& style = stateStyles[state];
-        const auto voidTop = style.voidTop.interpolatedWith (rackStyle.voidTop, rackBlend);
-        const auto voidBottom = style.voidBottom.interpolatedWith (rackStyle.voidBottom, rackBlend);
-        const auto glowColour = style.accent.interpolatedWith (rackStyle.accent, rackBlend);
+        const auto voidTop = style.voidTop.interpolatedWith (rackStyle.voidTop, renderFrame.rackBlend);
+        const auto voidBottom = style.voidBottom.interpolatedWith (rackStyle.voidBottom, renderFrame.rackBlend);
+        const auto glowColour = style.accent.interpolatedWith (rackStyle.accent, renderFrame.rackBlend);
         // Slow breathing glow behind the face card.
         const auto centre = cardBounds.getCentre().toFloat();
         const float glowR = (float) juce::jmax (getWidth(), getHeight())
-                            * (0.42f + 0.05f * tailSmooth
-                               + 0.02f * std::sin ((float) phase * 0.4f));
-        const bool steadyBlend = rackBlend <= 0.0f || rackBlend >= 1.0f;
+                            * (0.42f + 0.05f * renderFrame.tailSmooth
+                               + 0.02f * std::sin ((float) renderFrame.phase * 0.4f));
+        const bool steadyBlend = renderFrame.rackBlend <= 0.0f || renderFrame.rackBlend >= 1.0f;
         if (! steadyBlend)
         {
             juce::ColourGradient voidGrad (voidTop.withAlpha (alpha),
@@ -2198,7 +2273,7 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
                                            false);
             g.setGradientFill (voidGrad);
             g.fillAll();
-            juce::ColourGradient glow (glowColour.withAlpha (alpha * (0.10f + 0.13f * tailSmooth)),
+            juce::ColourGradient glow (glowColour.withAlpha (alpha * (0.10f + 0.13f * renderFrame.tailSmooth)),
                                        centre.x, centre.y,
                                        glowColour.withAlpha (0.0f),
                                        centre.x + glowR, centre.y, true);
@@ -2220,7 +2295,7 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
             for (auto& row : voidCache) for (auto& im : row) im = {};
             for (auto& row : glowCache) for (auto& im : row) im = {};
         }
-        const int rackIdx = rackBlend >= 1.0f ? 1 : 0;
+        const int rackIdx = renderFrame.rackBlend >= 1.0f ? 1 : 0;
         auto& voidImg = voidCache[rackIdx][state];
         auto& glowImg = glowCache[rackIdx][state];
         if (voidImg.isNull())
@@ -2251,7 +2326,7 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
         }
         g.setOpacity (alpha);
         g.drawImageAt (voidImg, 0, 0);
-        g.setOpacity (alpha * (0.10f + 0.13f * tailSmooth) / 0.23f);
+        g.setOpacity (alpha * (0.10f + 0.13f * renderFrame.tailSmooth) / 0.23f);
         g.drawImage (glowImg,
                      (int) std::round (centre.x - glowR),
                      (int) std::round (centre.y - glowR),
@@ -2262,23 +2337,23 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
     };
 
     // Crossfade previous -> displayed, then stay on displayed:
-    // painting previousAnim unconditionally left the backdrop on
+    // painting the previous animation unconditionally left the backdrop on
     // the old card's void colour forever after the fade finished
     // (green Nekral void under the Leylines card).
-    paintVoid (animFade < 1.0f ? previousAnim : displayedAnim, 1.0f);
-    if (animFade < 1.0f)
-        paintVoid (displayedAnim, animFade);
+    paintVoid (renderFrame.animFade < 1.0f ? renderFrame.previousAnim : renderFrame.displayedAnim, 1.0f);
+    if (renderFrame.animFade < 1.0f)
+        paintVoid (renderFrame.displayedAnim, renderFrame.animFade);
 
     // Starfield shared by all three states.
     {
-        const auto tint = stateStyles[displayedAnim].secondary
-                              .interpolatedWith (rackStyle.secondary, rackBlend);
+        const auto tint = stateStyles[renderFrame.displayedAnim].secondary
+                              .interpolatedWith (rackStyle.secondary, renderFrame.rackBlend);
         for (const auto& star : stars)
         {
             const float twinkle = 0.5f + 0.5f * std::sin (
-                (float) phase * 0.7f + star.seed);
+                (float) renderFrame.phase * 0.7f + star.seed);
             const float a = 0.08f + 0.3f * twinkle
-                            + 0.25f * bandSmooth[(size_t) ((int) (star.seed * 10.0f) % 24)];
+                            + 0.25f * renderFrame.bands[(size_t) ((int) (star.seed * 10.0f) % 24)];
             g.setColour (tint.withAlpha (clamp01 (a) * 0.8f));
             const float r = star.size * uiScale;
             g.fillEllipse (star.x * (float) getWidth() - r,
@@ -2286,9 +2361,9 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
         }
     }
 
-    if (animFade < 1.0f)
-        paintAnimationState (g, previousAnim, 1.0f - animFade);
-    paintAnimationState (g, displayedAnim, animFade);
+    if (renderFrame.animFade < 1.0f)
+        paintAnimationState (g, renderFrame.previousAnim, 1.0f - renderFrame.animFade);
+    paintAnimationState (g, renderFrame.displayedAnim, renderFrame.animFade);
 
     paintPanelsAndLabels (g);
     paintFaceCard (g);
@@ -2298,7 +2373,7 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
         const auto box = expandBounds.toFloat();
         g.setColour (juce::Colours::black.withAlpha (0.6f));
         g.fillRoundedRectangle (box, 7.0f * uiScale);
-        g.setColour (accentNow.withAlpha (0.95f));
+        g.setColour (juce::Colour (renderFrame.accentARGB).withAlpha (0.95f));
         g.drawRoundedRectangle (box, 7.0f * uiScale, 1.4f * uiScale);
         const float m = 9.0f * uiScale, l = 8.0f * uiScale;
         const float x0 = box.getX() + m, x1 = box.getRight() - m;
@@ -2337,11 +2412,12 @@ void SpaceMaidAudioProcessorEditor::paint (juce::Graphics& g)
 // approved panel.
 void SpaceMaidAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
 {
-    const float boot = lookAndFeel.bootProgress;
+    acquireAnimationFrame();
+    const float boot = renderFrame.bootProgress;
     if (boot >= 1.0f || cardFullscreen)
         return;
     const auto bounds = getLocalBounds().toFloat();
-    g.setColour (juce::Colours::black.withAlpha (0.62f * (1.0f - boot)));
+    g.setColour (juce::Colours::black.withAlpha (0.80f * (1.0f - boot))); // boot dimmer veil
     g.fillRect (bounds);
     const float swell = std::sin (juce::MathConstants<float>::pi
                                   * clamp01 (boot / 0.9f));
@@ -2354,20 +2430,20 @@ void SpaceMaidAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
     const int bandH = juce::jmax (1, (int) std::round (90.0f * uiScale));
     if (bootOverlayWidth != getWidth()
         || bootOverlayHeight != getHeight()
-        || bootOverlayAccent != accentNow.getARGB()
+        || bootOverlayAccent != juce::Colour (renderFrame.accentARGB).getARGB()
         || bootBloomImage.isNull() || bootScanImage.isNull())
     {
         bootOverlayWidth = getWidth();
         bootOverlayHeight = getHeight();
-        bootOverlayAccent = accentNow.getARGB();
+        bootOverlayAccent = juce::Colour (renderFrame.accentARGB).getARGB();
         bootBloomImage = juce::Image (juce::Image::ARGB,
                                       getWidth(), getHeight(), true);
         {
             juce::Graphics cg (bootBloomImage);
             juce::ColourGradient bloom (
-                accentNow.withAlpha (0.07f),
+                juce::Colour (renderFrame.accentARGB).withAlpha (0.038f), // boot dimmer bloom
                 bounds.getCentreX(), bounds.getCentreY(),
-                accentNow.withAlpha (0.0f),
+                juce::Colour (renderFrame.accentARGB).withAlpha (0.0f),
                 bounds.getRight(), bounds.getBottom(), true);
             cg.setGradientFill (bloom);
             cg.fillRect (bounds);
@@ -2377,12 +2453,12 @@ void SpaceMaidAudioProcessorEditor::paintOverChildren (juce::Graphics& g)
         {
             juce::Graphics cg (bootScanImage);
             juce::ColourGradient scan (
-                accentNow.withAlpha (0.0f), 0.0f, 0.0f,
-                accentNow.withAlpha (0.0f), 0.0f, (float) (bandH * 2),
+                juce::Colour (renderFrame.accentARGB).withAlpha (0.0f), 0.0f, 0.0f,
+                juce::Colour (renderFrame.accentARGB).withAlpha (0.0f), 0.0f, (float) (bandH * 2),
                 false);
-            scan.addColour (0.5, accentNow.interpolatedWith (
+            scan.addColour (0.5, juce::Colour (renderFrame.accentARGB).interpolatedWith (
                                       juce::Colours::white, 0.35f)
-                                      .withAlpha (0.05f));
+                                      .withAlpha (0.026f)); // boot dimmer scan
             cg.setGradientFill (scan);
             cg.fillRect (0, 0, getWidth(), bandH * 2);
         }
@@ -2423,17 +2499,17 @@ void SpaceMaidAudioProcessorEditor::paintNekral (juce::Graphics& g,
     const float maxR = hero ? juce::jmax (bounds.getWidth(), bounds.getHeight()) * 0.58f
                             : juce::jmin (bounds.getWidth(), bounds.getHeight()) * 0.47f;
     const int rings = hero ? 8 : 6;
-    const float swell = 1.0f + 0.05f * tailSmooth
-                        + 0.015f * std::sin ((float) phase * 0.45f);
+    const float swell = 1.0f + 0.05f * renderFrame.tailSmooth
+                        + 0.015f * std::sin ((float) renderFrame.phase * 0.45f);
 
     for (int ring = 0; ring < rings; ++ring)
     {
         const float t = (float) (ring + 1) / (float) rings;
-        const float band = bandSmooth[(size_t) ((ring * 3) % 24)];
+        const float band = renderFrame.bands[(size_t) ((ring * 3) % 24)];
         const float r = maxR * (0.16f + 0.84f * t) * swell
                         * (1.0f + 0.03f * band);
         const float ringAlpha = alpha * (0.5f - 0.34f * t) * (0.55f + 0.7f * band
-                                  + 0.35f * tailSmooth);
+                                  + 0.35f * renderFrame.tailSmooth);
         auto ringBounds = juce::Rectangle<float> (r * 2.0f, r * 2.0f)
                               .withCentre (centre);
         g.setColour (style.accent.withAlpha (clamp01 (ringAlpha)));
@@ -2441,7 +2517,7 @@ void SpaceMaidAudioProcessorEditor::paintNekral (juce::Graphics& g,
 
         // A brighter arc travelling each ring, direction alternating.
         const float dir = ring % 2 == 0 ? 1.0f : -1.0f;
-        const float arcStart = (float) phase * 0.07f * dir * (1.0f + tailSmooth)
+        const float arcStart = (float) renderFrame.phase * 0.07f * dir * (1.0f + renderFrame.tailSmooth)
                                + (float) ring * 1.37f;
         juce::Path arc;
         arc.addCentredArc (centre.x, centre.y, r, r, 0.0f,
@@ -2455,9 +2531,9 @@ void SpaceMaidAudioProcessorEditor::paintNekral (juce::Graphics& g,
 
     // Pentagon core, turning slowly, breathing with the wet level.
     {
-        const float coreR = maxR * 0.145f * (1.0f + 0.1f * wetSmooth
-                              + 0.03f * std::sin ((float) phase * 0.8f));
-        const float rot = (float) phase * 0.06f;
+        const float coreR = maxR * 0.145f * (1.0f + 0.1f * renderFrame.wetSmooth
+                              + 0.03f * std::sin ((float) renderFrame.phase * 0.8f));
+        const float rot = (float) renderFrame.phase * 0.06f;
         for (int pass = 0; pass < 2; ++pass)
         {
             const float rr = coreR * (pass == 0 ? 1.0f : 0.72f);
@@ -2475,16 +2551,16 @@ void SpaceMaidAudioProcessorEditor::paintNekral (juce::Graphics& g,
             pentagon.closeSubPath();
             if (pass == 0)
             {
-                g.setColour (style.accent.withAlpha (alpha * (0.14f + 0.2f * wetSmooth)));
+                g.setColour (style.accent.withAlpha (alpha * (0.14f + 0.2f * renderFrame.wetSmooth)));
                 g.fillPath (pentagon);
             }
-            g.setColour (style.accent.withAlpha (alpha * (0.75f + 0.25f * wetSmooth)));
+            g.setColour (style.accent.withAlpha (alpha * (0.75f + 0.25f * renderFrame.wetSmooth)));
             g.strokePath (pentagon, juce::PathStrokeType (1.6f * s,
                                                           juce::PathStrokeType::curved,
                                                           juce::PathStrokeType::rounded));
         }
-        const float heartR = coreR * 0.34f * (1.0f + 0.35f * wetSmooth);
-        juce::ColourGradient heart (style.secondary.withAlpha (alpha * (0.75f + 0.25f * wetSmooth)),
+        const float heartR = coreR * 0.34f * (1.0f + 0.35f * renderFrame.wetSmooth);
+        juce::ColourGradient heart (style.secondary.withAlpha (alpha * (0.75f + 0.25f * renderFrame.wetSmooth)),
                                     centre.x, centre.y,
                                     style.accent.withAlpha (0.0f),
                                     centre.x + heartR * 2.2f, centre.y, true);
@@ -2501,9 +2577,9 @@ void SpaceMaidAudioProcessorEditor::paintNekral (juce::Graphics& g,
         const auto& c = catalysts[(size_t) i];
         const float t = (float) (c.ring + 1) / (float) (rings + 1);
         const float r = maxR * (0.16f + 0.84f * t) * swell;
-        const float a = c.angle + (float) phase * c.speed * (0.7f + 0.9f * tailSmooth);
+        const float a = c.angle + (float) renderFrame.phase * c.speed * (0.7f + 0.9f * renderFrame.tailSmooth);
         const auto p = centre + juce::Point<float> (std::cos (a), std::sin (a)) * r;
-        const float band = bandSmooth[(size_t) c.band];
+        const float band = renderFrame.bands[(size_t) c.band];
 
         if (i % 3 == 0)
         {
@@ -2511,11 +2587,11 @@ void SpaceMaidAudioProcessorEditor::paintNekral (juce::Graphics& g,
             g.drawLine ({ centre, p }, 1.0f * s);
         }
 
-        const float size = (5.0f + 7.0f * band + 3.0f * wetSmooth)
+        const float size = (5.0f + 7.0f * band + 3.0f * renderFrame.wetSmooth)
                            * c.size * s * (hero ? 1.0f : 0.8f);
         juce::Path square;
         square.addRectangle (juce::Rectangle<float> (size, size).withCentre (p));
-        square.applyTransform (juce::AffineTransform::rotation (a + (float) phase * 0.2f,
+        square.applyTransform (juce::AffineTransform::rotation (a + (float) renderFrame.phase * 0.2f,
                                                                  p.x, p.y));
         g.setColour (style.accent.withAlpha (alpha * (0.16f + 0.3f * band)));
         g.fillPath (square, juce::AffineTransform::scale (1.9f, 1.9f, p.x, p.y));
@@ -2539,8 +2615,8 @@ void SpaceMaidAudioProcessorEditor::paintCleanChaos (juce::Graphics& g,
 {
     if (! hero)
     {
-        const float p = clamp01 (chaosProgress);
-        const double timeMs = phase * 1000.0;
+        const float p = clamp01 (renderFrame.chaosProgress);
+        const double timeMs = renderFrame.phase * 1000.0;
         // Preserve the source 500x700 card aspect, centred, at any
         // size from panel card to full-screen.
         const float scale = juce::jmin (bounds.getWidth() / 500.0f,
@@ -2597,7 +2673,7 @@ void SpaceMaidAudioProcessorEditor::paintCleanChaos (juce::Graphics& g,
         // band energy only lifts brightness, never the geometry.
         for (int i = 0; i < 34; ++i)
         {
-            const float band = bandSmooth[(size_t) (i % 24)];
+            const float band = renderFrame.bands[(size_t) (i % 24)];
             const float r = (2.0f + 3.0f * p) * scale
                             * (1.0f + 0.18f * band * p);
             const float a = alpha * (0.45f + 0.5f * p)
@@ -2623,7 +2699,7 @@ void SpaceMaidAudioProcessorEditor::paintCleanChaos (juce::Graphics& g,
     // Chaos amount: a resting wander in silence, opening up with
     // dry attack and tail energy. Smoothed upstream, so the mesh
     // morphs rather than jumps.
-    const float chaos = clamp01 (0.16f + 0.45f * tailSmooth + 0.4f * drySmooth);
+    const float chaos = clamp01 (0.16f + 0.45f * renderFrame.tailSmooth + 0.4f * renderFrame.drySmooth);
     const float wander = (0.12f + 0.62f * chaos) * juce::jmin (cellW, cellH);
 
     auto nodePos = [&] (int col, int row)
@@ -2631,10 +2707,10 @@ void SpaceMaidAudioProcessorEditor::paintCleanChaos (juce::Graphics& g,
         const float seed = (float) (col * 17 + row * 31) * 0.618f;
         const float baseX = field.getX() + cellW * (float) col;
         const float baseY = field.getY() + cellH * (float) row;
-        const float dx = std::sin ((float) phase * 0.31f + seed) * wander
-                         + std::sin ((float) phase * 0.83f + seed * 2.7f) * wander * 0.35f;
-        const float dy = std::cos ((float) phase * 0.27f + seed * 1.3f) * wander
-                         + std::cos ((float) phase * 0.71f + seed * 3.1f) * wander * 0.35f;
+        const float dx = std::sin ((float) renderFrame.phase * 0.31f + seed) * wander
+                         + std::sin ((float) renderFrame.phase * 0.83f + seed * 2.7f) * wander * 0.35f;
+        const float dy = std::cos ((float) renderFrame.phase * 0.27f + seed * 1.3f) * wander
+                         + std::cos ((float) renderFrame.phase * 0.71f + seed * 3.1f) * wander * 0.35f;
         return juce::Point<float> (baseX + dx, baseY + dy);
     };
 
@@ -2652,8 +2728,8 @@ void SpaceMaidAudioProcessorEditor::paintCleanChaos (juce::Graphics& g,
     // follows the band the line belongs to and the tail.
     auto drawLink = [&] (juce::Point<float> a, juce::Point<float> b, int bandIndex)
     {
-        const float band = bandSmooth[(size_t) (bandIndex % 24)];
-        const float lineAlpha = alpha * (0.08f + 0.34f * band + 0.18f * tailSmooth)
+        const float band = renderFrame.bands[(size_t) (bandIndex % 24)];
+        const float lineAlpha = alpha * (0.08f + 0.34f * band + 0.18f * renderFrame.tailSmooth)
                                 * (0.45f + 0.55f * chaos);
         g.setColour (style.accent.withAlpha (clamp01 (lineAlpha)));
         g.drawLine ({ a, b }, 1.0f * s);
@@ -2680,8 +2756,8 @@ void SpaceMaidAudioProcessorEditor::paintCleanChaos (juce::Graphics& g,
         for (int col = 0; col < cols; ++col)
         {
             const auto p = nodePos (col, row);
-            const float band = bandSmooth[(size_t) ((col * 3 + row * 5) % 24)];
-            const float r = (1.3f + 2.6f * band + 1.2f * wetSmooth) * s;
+            const float band = renderFrame.bands[(size_t) ((col * 3 + row * 5) % 24)];
+            const float r = (1.3f + 2.6f * band + 1.2f * renderFrame.wetSmooth) * s;
             g.setColour (style.secondary.withAlpha (alpha * (0.12f + 0.3f * band)));
             g.fillEllipse (juce::Rectangle<float> (r * 4.2f, r * 4.2f).withCentre (p));
             g.setColour (style.accent.withAlpha (alpha * (0.55f + 0.45f * band)));
@@ -2707,9 +2783,9 @@ void SpaceMaidAudioProcessorEditor::paintLeylines (juce::Graphics& g,
         const float drift = (hero ? 9.0f : 4.0f) * s;
         return juce::Point<float> (
             bounds.getX() + n.x * bounds.getWidth()
-                + std::sin ((float) phase * 0.22f + n.seed) * drift,
+                + std::sin ((float) renderFrame.phase * 0.22f + n.seed) * drift,
             bounds.getY() + n.y * bounds.getHeight()
-                + std::cos ((float) phase * 0.19f + n.seed * 1.7f) * drift);
+                + std::cos ((float) renderFrame.phase * 0.19f + n.seed * 1.7f) * drift);
     };
 
     const int nodeCount = hero ? (int) leyNodes.size() : 26;
@@ -2718,9 +2794,9 @@ void SpaceMaidAudioProcessorEditor::paintLeylines (juce::Graphics& g,
         const auto& pair = leyPairs[(size_t) i];
         if (pair.a >= nodeCount || pair.b >= nodeCount)
             continue;
-        const float band = bandSmooth[(size_t) leyNodes[(size_t) pair.a].band];
+        const float band = renderFrame.bands[(size_t) leyNodes[(size_t) pair.a].band];
         const float lineAlpha = alpha * pair.strength
-                                * (0.1f + 0.4f * band + 0.22f * tailSmooth);
+                                * (0.1f + 0.4f * band + 0.22f * renderFrame.tailSmooth);
         g.setColour (style.accent.withAlpha (clamp01 (lineAlpha)));
         g.drawLine ({ nodePos (leyNodes[(size_t) pair.a]),
                       nodePos (leyNodes[(size_t) pair.b]) },
@@ -2731,8 +2807,8 @@ void SpaceMaidAudioProcessorEditor::paintLeylines (juce::Graphics& g,
     {
         const auto& n = leyNodes[(size_t) i];
         const auto p = nodePos (n);
-        const float band = bandSmooth[(size_t) n.band];
-        const float r = (1.4f + 2.4f * band + 1.0f * wetSmooth) * s;
+        const float band = renderFrame.bands[(size_t) n.band];
+        const float r = (1.4f + 2.4f * band + 1.0f * renderFrame.wetSmooth) * s;
         const auto colour = n.cyan ? style.secondary : style.accent;
         g.setColour (colour.withAlpha (alpha * (0.12f + 0.28f * band)));
         g.fillEllipse (juce::Rectangle<float> (r * 4.4f, r * 4.4f).withCentre (p));
@@ -2747,29 +2823,29 @@ void SpaceMaidAudioProcessorEditor::paintLeylines (juce::Graphics& g,
     const int orbits = 5;
     for (int i = 0; i < orbits; ++i)
     {
-        const float rot = (float) phase * 0.03f
+        const float rot = (float) renderFrame.phase * 0.03f
                           + juce::MathConstants<float>::pi * (float) i / (float) orbits;
-        const float rx = orbitR * (0.92f + 0.05f * std::sin ((float) phase * 0.4f + (float) i));
+        const float rx = orbitR * (0.92f + 0.05f * std::sin ((float) renderFrame.phase * 0.4f + (float) i));
         const float ry = orbitR * 0.38f;
         juce::Path ellipse;
         ellipse.addEllipse (juce::Rectangle<float> (rx * 2.0f, ry * 2.0f)
                                 .withCentre (centre));
         ellipse.applyTransform (juce::AffineTransform::rotation (rot, centre.x, centre.y));
-        const float band = bandSmooth[(size_t) ((i * 5 + 2) % 24)];
+        const float band = renderFrame.bands[(size_t) ((i * 5 + 2) % 24)];
         g.setColour (style.secondary.interpolatedWith (style.accent, 0.45f)
-                         .withAlpha (alpha * (0.22f + 0.4f * band + 0.18f * tailSmooth)));
+                         .withAlpha (alpha * (0.22f + 0.4f * band + 0.18f * renderFrame.tailSmooth)));
         g.strokePath (ellipse, juce::PathStrokeType (1.2f * s,
                                                      juce::PathStrokeType::curved,
                                                      juce::PathStrokeType::rounded));
 
         for (int k = 0; k < 2; ++k)
         {
-            const float t = (float) phase * (0.24f + 0.35f * tailSmooth)
+            const float t = (float) renderFrame.phase * (0.24f + 0.35f * renderFrame.tailSmooth)
                             * (i % 2 == 0 ? 1.0f : -1.0f)
                             + (float) i * 1.9f + (float) k * juce::MathConstants<float>::pi;
             const auto local = juce::Point<float> (std::cos (t) * rx, std::sin (t) * ry);
             const auto p = centre + local.rotatedAboutOrigin (rot);
-            const float r = (2.2f + 2.6f * band + 1.4f * wetSmooth) * s;
+            const float r = (2.2f + 2.6f * band + 1.4f * renderFrame.wetSmooth) * s;
             g.setColour (style.secondary.withAlpha (alpha * (0.2f + 0.35f * band)));
             g.fillEllipse (juce::Rectangle<float> (r * 4.0f, r * 4.0f).withCentre (p));
             g.setColour (style.secondary.withAlpha (alpha * (0.75f + 0.25f * band)));
@@ -2778,8 +2854,8 @@ void SpaceMaidAudioProcessorEditor::paintLeylines (juce::Graphics& g,
     }
 
     // Nucleus.
-    const float nucleusR = orbitR * 0.09f * (1.0f + 0.3f * wetSmooth);
-    juce::ColourGradient nucleus (style.secondary.withAlpha (alpha * (0.7f + 0.3f * wetSmooth)),
+    const float nucleusR = orbitR * 0.09f * (1.0f + 0.3f * renderFrame.wetSmooth);
+    juce::ColourGradient nucleus (style.secondary.withAlpha (alpha * (0.7f + 0.3f * renderFrame.wetSmooth)),
                                   centre.x, centre.y,
                                   style.accent.withAlpha (0.0f),
                                   centre.x + nucleusR * 2.4f, centre.y, true);
@@ -2978,13 +3054,13 @@ void SpaceMaidAudioProcessorEditor::paintCardFullscreen (juce::Graphics& g)
     g.fillRect (area);
 
     const float squeeze = std::max (0.04f,
-        std::fabs (std::cos (juce::MathConstants<float>::pi * flipPhase)));
+        std::fabs (std::cos (juce::MathConstants<float>::pi * renderFrame.flipPhase)));
     auto card = area.reduced (46.0f, 30.0f);
     card = card.withSizeKeepingCentre (card.getWidth() * squeeze,
                                        card.getHeight());
-    if (flipPhase > 0.5f)
+    if (renderFrame.flipPhase > 0.5f)
     {
-        paintV1LiveArt (g, face, phase, card);
+        paintV1LiveArt (g, face, renderFrame.phase, card);
     }
     else
     {
@@ -2998,19 +3074,19 @@ void SpaceMaidAudioProcessorEditor::paintCardFullscreen (juce::Graphics& g)
     }
     paintFlipEdge (g, card, squeeze);
 
-    // Title and phase subtitle.
+    // Title and renderFrame.phase subtitle.
     g.setColour (inkWhite);
     g.setFont (font (30.0f, true));
     g.drawText (spaced (juce::String (style.number) + "  " + style.title),
                 area.withHeight (64.0f), juce::Justification::centred, false);
     const auto subtitle = face == 1
-        ? (chaosProgress < 0.01f ? "CLEAN ORDERED SEED"
-           : chaosProgress < 0.99f ? "CLEAN CHAOS TRANSITION"
+        ? (renderFrame.chaosProgress < 0.01f ? "CLEAN ORDERED SEED"
+           : renderFrame.chaosProgress < 0.99f ? "CLEAN CHAOS TRANSITION"
                                    : "ACTIVE CLEAN CHAOS HOLD")
         : style.subtitle;
     g.setColour (style.secondary.withAlpha (0.9f));
     g.setFont (font (15.0f, true));
-    g.drawText (spaced (flipPhase > 0.5f ? "V1 LIVE - ANALOG" : subtitle),
+    g.drawText (spaced (renderFrame.flipPhase > 0.5f ? "V1 LIVE - ANALOG" : subtitle),
                 area.withTrimmedTop (52.0f).withHeight (30.0f),
                 juce::Justification::centred, false);
     g.setColour (inkSoft.withAlpha (0.85f));
@@ -3051,15 +3127,15 @@ void SpaceMaidAudioProcessorEditor::paintFaceCard (juce::Graphics& g)
     const int face = getChoice ("faceCard");
     const int set = getChoice ("setState");
     const auto& style = stateStyles[face];
-    const bool back = flipPhase > 0.5f;
-    const juce::Colour accent = accentNow;
-    const juce::Colour secondary = secondaryNow;
+    const bool back = renderFrame.flipPhase > 0.5f;
+    const juce::Colour accent = juce::Colour (renderFrame.accentARGB);
+    const juce::Colour secondary = juce::Colour (renderFrame.secondaryARGB);
     auto card = cardBounds.toFloat();
     // Flip turn: horizontal squeeze through edge-on at mid-flip.
     // Normal side is the V2 live face; past edge-on the card shows
     // its exact V1 source art live with its original Eternal Dungeon effects, which is the analog side.
     const float squeeze = std::max (0.04f,
-        std::fabs (std::cos (juce::MathConstants<float>::pi * flipPhase)));
+        std::fabs (std::cos (juce::MathConstants<float>::pi * renderFrame.flipPhase)));
     card = card.withSizeKeepingCentre (card.getWidth() * squeeze,
                                        card.getHeight());
     const float corner = 14.0f * s;
@@ -3072,7 +3148,7 @@ void SpaceMaidAudioProcessorEditor::paintFaceCard (juce::Graphics& g)
         // Exact V1 art, aspect preserved, never recoloured/redrawn.
         // (Reset fill first: drawImage tints by the current colour,
         // and the shadow colour above would dim the art.)
-        paintV1LiveArt (g, face, phase, card);
+        paintV1LiveArt (g, face, renderFrame.phase, card);
         paintFlipEdge (g, card, squeeze);
         return;
     }
@@ -3117,7 +3193,7 @@ void SpaceMaidAudioProcessorEditor::paintFaceCard (juce::Graphics& g)
     g.restoreState();
 
     // Double frame in the state colour, outer line glowing softly.
-    g.setColour (accent.withAlpha (0.28f + 0.2f * tailSmooth));
+    g.setColour (accent.withAlpha (0.28f + 0.2f * renderFrame.tailSmooth));
     g.drawRoundedRectangle (card.expanded (1.5f * s), corner + 1.5f * s, 3.5f * s);
     g.setColour (accent.withAlpha (0.95f));
     g.drawRoundedRectangle (card, corner, 1.8f * s);
@@ -3148,8 +3224,8 @@ void SpaceMaidAudioProcessorEditor::paintFaceCard (juce::Graphics& g)
     g.setColour (secondary.withAlpha (0.85f));
     g.setFont (font (8.5f * s, true));
     const auto subtitle = face == 1
-        ? (chaosProgress < 0.01f ? "CLEAN ORDERED SEED"
-           : chaosProgress < 0.99f ? "CLEAN CHAOS TRANSITION"
+        ? (renderFrame.chaosProgress < 0.01f ? "CLEAN ORDERED SEED"
+           : renderFrame.chaosProgress < 0.99f ? "CLEAN CHAOS TRANSITION"
                                    : "ACTIVE CLEAN CHAOS HOLD")
         : style.subtitle;
     g.drawText (spaced (subtitle),
@@ -3206,9 +3282,9 @@ void SpaceMaidAudioProcessorEditor::paintHeader (juce::Graphics& g)
                                            maidW + 16.0f * s, 30.0f * s);
     g.setColour (juce::Colours::black.withAlpha (0.45f));
     g.fillRoundedRectangle (maidBox, 6.0f * s);
-    g.setColour (accentNow.withAlpha (0.9f));
+    g.setColour (juce::Colour (renderFrame.accentARGB).withAlpha (0.9f));
     g.drawRoundedRectangle (maidBox, 6.0f * s, 1.6f * s);
-    g.setColour (accentNow);
+    g.setColour (juce::Colour (renderFrame.accentARGB));
     g.drawText (maidText, maidBox, juce::Justification::centred, false);
 
     g.setColour (inkSoft.withAlpha (0.9f));
@@ -3261,7 +3337,7 @@ void SpaceMaidAudioProcessorEditor::paintPanelsAndLabels (juce::Graphics& g)
                                    panel.getX(), panel.getBottom(), false);
         g.setGradientFill (fill);
         g.fillRoundedRectangle (panel, corner);
-        g.setColour (accentNow.withAlpha (0.38f));
+        g.setColour (juce::Colour (renderFrame.accentARGB).withAlpha (0.38f));
         g.drawRoundedRectangle (panel, corner, 1.1f * s);
         g.setColour (inkWhite.withAlpha (0.06f));
         g.drawRoundedRectangle (panel.reduced (3.0f * s), corner - 3.0f * s,
@@ -3286,7 +3362,7 @@ void SpaceMaidAudioProcessorEditor::paintPanelsAndLabels (juce::Graphics& g)
         const float size = cell.tier == 0 ? 13.0f
                            : cell.tier == 1 ? 11.5f : 10.5f;
         g.setFont (font (size * s, true));
-        g.setColour (cell.tier == 0 ? accentNow : inkWhite.withAlpha (0.94f));
+        g.setColour (cell.tier == 0 ? juce::Colour (renderFrame.accentARGB) : inkWhite.withAlpha (0.94f));
         g.drawText (spaced (cell.label),
                     cell.cell.withHeight ((int) std::round (17.0f * s))
                         .translated (0, (int) std::round (2.0f * s)),
@@ -3352,7 +3428,7 @@ void SpaceMaidAudioProcessorEditor::paintDrawer (juce::Graphics& g, bool synth)
                                false);
     g.setGradientFill (fill);
     g.fillRoundedRectangle (panel, corner);
-    g.setColour (accentNow.withAlpha (0.55f));
+    g.setColour (juce::Colour (renderFrame.accentARGB).withAlpha (0.55f));
     g.drawRoundedRectangle (panel, corner, 1.2f * s);
     g.setColour (juce::Colours::white.withAlpha (0.14f));
     g.drawLine (panel.getX() + corner, panel.getY() + 1.0f,
@@ -3361,7 +3437,7 @@ void SpaceMaidAudioProcessorEditor::paintDrawer (juce::Graphics& g, bool synth)
     auto inner = rackBounds.reduced ((int) std::round (14.0f * s),
                                      (int) std::round (10.0f * s));
     auto head = inner.removeFromTop ((int) std::round (34.0f * s));
-    g.setColour (accentNow);
+    g.setColour (juce::Colour (renderFrame.accentARGB));
     g.setFont (font (13.0f * s, true));
     g.drawText (spaced (synth ? "SYNTH RACK - WET MODULES IN SERIES"
                               : "FX RACK - WET MODULES IN SERIES"),
@@ -3415,7 +3491,7 @@ void SpaceMaidAudioProcessorEditor::paintDrawer (juce::Graphics& g, bool synth)
             // Signal-flow chevron between strips.
             const float cx = (float) strip.getRight() + 4.0f * s;
             const float cy = (float) toggle.getCentreY();
-            g.setColour (accentNow.withAlpha (0.7f));
+            g.setColour (juce::Colour (renderFrame.accentARGB).withAlpha (0.7f));
             juce::Path chev;
             chev.startNewSubPath (cx - 3.0f * s, cy - 5.0f * s);
             chev.lineTo (cx + 3.0f * s, cy);
@@ -3445,9 +3521,9 @@ void SpaceMaidAudioProcessorEditor::paintMeters (juce::Graphics& g)
 
     struct Meter { const char* label; float level; juce::Colour colour; };
     const Meter meters[3] = {
-        { "DRY",  drySmooth,  inkWhite },
-        { "WET",  wetSmooth,  accentNow },
-        { "TAIL", tailSmooth, secondaryNow },
+        { "DRY",  renderFrame.drySmooth,  inkWhite },
+        { "WET",  renderFrame.wetSmooth,  juce::Colour (renderFrame.accentARGB) },
+        { "TAIL", renderFrame.tailSmooth, juce::Colour (renderFrame.secondaryARGB) },
     };
 
     const int labelW = (int) std::round (52.0f * s);
@@ -3507,15 +3583,15 @@ void SpaceMaidAudioProcessorEditor::paintMeters (juce::Graphics& g)
             g.fillRoundedRectangle (seg, 3.0f * s);
             g.setColour (inkWhite.withAlpha (0.14f));
             g.drawRoundedRectangle (seg, 3.0f * s, 0.8f * s);
-            const float crowd = clamp01 (crowdSmooth[(size_t) i]);
+            const float crowd = clamp01 (renderFrame.crowd[(size_t) i]);
             if (crowd > 0.003f)
             {
                 auto filled = seg.withWidth (juce::jmax (4.0f * s,
                                                          seg.getWidth() * crowd));
-                g.setColour (accentNow.withAlpha (autoOn ? 0.75f : 0.30f));
+                g.setColour (juce::Colour (renderFrame.accentARGB).withAlpha (autoOn ? 0.75f : 0.30f));
                 g.fillRoundedRectangle (filled, 3.0f * s);
             }
-            const float cut = clamp01 (cutSmooth[(size_t) i]);
+            const float cut = clamp01 (renderFrame.cut[(size_t) i]);
             if (autoOn && cut > 0.01f)
             {
                 // Cut cap: white tick whose height is the cut.

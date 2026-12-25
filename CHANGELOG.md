@@ -31,6 +31,21 @@
   Honest limits unchanged: ad-hoc signed, not notarized; Gary's
   Catalina/Ableton judgement is the final power-on verdict.
 
+- Deca swap + boot dimmer (2026-12-25, Gary gates before any
+  v1.0.2 release): animations now run on the deca swap -- the
+  editor timer prepares each animation frame in a decoupled
+  slot and publishes it by one atomic index swap, painting
+  renders only the acquired snapshot, and the audio thread is
+  not a party to the mechanism in either direction, so
+  animation cannot block or be waited on by playback. This is
+  separate from, and in addition to, the audio->editor
+  VisualState triple buffer and the editor->audio SPSC chime
+  ring. The power-on is also dimmer (deeper veil, reduced
+  flash/bloom/scan/rim halo during the 2.4 s sequence only);
+  the settled panel is pixel-identical. Editor only; DSP
+  untouched, exact Auto-protected Crush preserved, zero
+  latency, no oversampling.
+
 ## 1.0.1-alpha — Catalina lag fix + SPSC transport (2026-12-24)
 
 - Gary tested v1.0.0-alpha on Catalina: "its laggy af on

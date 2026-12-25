@@ -20,6 +20,119 @@
 // only: every control binds to the processor's parameters through
 // attachments.
 
+namespace spacemaid
+{
+
+//==============================================================================
+// Deca swap: the animation-state publication mechanism (Gary gate,
+// 2026-12-25: "make sure it is before release" / "how have you
+// ensured it wont halt playback").
+//
+// This is NOT the audio->editor VisualState triple buffer in
+// LockFree.h, and it is not a rename of it. The two mechanisms are
+// separate and carry different data in different directions:
+//
+//   * VisualState triple buffer (LockFree.h, processor): audio
+//     thread publishes one coherent level/band frame per block;
+//     the editor timer acquires it. Audio never waits for it.
+//   * Deca swap (here, editor only): the editor timer prepares a
+//     complete animation frame (phase, boot progress, smoothed
+//     levels/bands, crossfade/flip/chaos/rack-blend, accent) in a
+//     decoupled slot and publishes it by one atomic index swap
+//     (the deca pointer). Painting acquires the newest published
+//     frame and reads ONLY that snapshot for animation state; it
+//     never reads the timer's live producer fields mid-update, so
+//     a paint can never observe a half-advanced animation state,
+//     and a slow or stalled paint simply leaves newer frames to
+//     overwrite older ones in the slots.
+//
+// The audio thread is not a party to the deca swap at all: it
+// never reads, writes, locks or allocates for it, and nothing in
+// processBlock can wait on an animation frame. The only audio<->
+// editor crossings remain the VisualState triple buffer
+// (audio -> editor, overwrite, never block) and the SPSC chime
+// ring (editor -> audio, drop when full, never block).
+//
+// Three slots rotate between writer (timer), published (the deca
+// pointer) and reader (paint), so writer and reader never touch
+// the same slot: publish() atomically exchanges the write slot
+// with the published slot; acquire() atomically swaps the
+// reader's stale slot for the published one only when a fresh
+// frame exists. Neither side locks, allocates or waits.
+struct AnimationFrame
+{
+    std::uint64_t seq = 0;      // frame sequence, writer-assigned
+    double phase = 0.0;         // animation clock, seconds
+    float bootProgress = 1.0f;  // power-on progress 0..1
+    float drySmooth = 0.0f, wetSmooth = 0.0f, tailSmooth = 0.0f;
+    float spaceSmooth = 0.0f;
+    std::array<float, 24> bands {};
+    std::array<float, 8> crowd {};
+    std::array<float, 8> cut {};
+    float animFade = 1.0f;
+    float flipPhase = 0.0f;
+    float chaosProgress = 0.0f;
+    float rackBlend = 0.0f;
+    int displayedAnim = 0;
+    int previousAnim = 0;
+    juce::uint32 accentARGB = 0xff4dff7a;
+    juce::uint32 secondaryARGB = 0xffb6ffc9;
+    std::uint64_t tailSeq = 0;  // == seq; torn-frame tripwire
+};
+
+class DecaSwap
+{
+public:
+    DecaSwap() = default;
+    DecaSwap (const DecaSwap&) = delete;
+    DecaSwap& operator= (const DecaSwap&) = delete;
+
+    // Writer (editor timer) only. Fill the returned decoupled
+    // slot, then call publish() to swap it in atomically.
+    AnimationFrame& writeSlot() noexcept { return slots[(size_t) writeIndex]; }
+
+    void publish() noexcept
+    {
+        const int old = decaPointer.exchange (writeIndex | freshBit,
+                                              std::memory_order_acq_rel);
+        writeIndex = old & indexMask;
+    }
+
+    // Reader (paint) only. Returns true and copies the newest
+    // coherent animation frame into `out` if one was published
+    // since the last acquire; otherwise `out` is untouched and
+    // the caller keeps rendering its previous snapshot.
+    bool acquire (AnimationFrame& out) noexcept
+    {
+        int cur = decaPointer.load (std::memory_order_acquire);
+        while ((cur & freshBit) != 0)
+        {
+            if (decaPointer.compare_exchange_weak (cur, readIndex,
+                                                   std::memory_order_acq_rel,
+                                                   std::memory_order_acquire))
+            {
+                readIndex = cur & indexMask;
+                out = slots[(size_t) readIndex];
+                return true;
+            }
+        }
+        return false;
+    }
+
+private:
+    static constexpr int indexMask = 3;
+    static constexpr int freshBit = 4;
+
+    std::array<AnimationFrame, 3> slots {};
+    // The deca pointer: index of the published slot (+ freshBit),
+    // swapped atomically by publish()/acquire() and by nothing else.
+    std::atomic<int> decaPointer { 1 };
+    int writeIndex = 0; // owned by the writer (timer)
+    int readIndex = 2;  // owned by the reader (paint)
+};
+
+} // namespace spacemaid
+
 class SpaceMaidLookAndFeel final : public juce::LookAndFeel_V4
 {
 public:
@@ -189,6 +302,14 @@ public:
 private:
     void timerCallback() override;
 
+    // Deca swap (see spacemaid::DecaSwap above): the timer is the
+    // only writer of the producer fields below; at the end of each
+    // tick it publishes them as one AnimationFrame, and painting
+    // reads only the acquired snapshot (renderFrame). The audio
+    // thread never touches either side.
+    void publishAnimationFrame();
+    void acquireAnimationFrame();
+
     // Set / pairing logic. switchSet is the safeguard reset: the
     // new set becomes current and face card + animation both snap
     // back to that set's own state. The selectors write faceCard /
@@ -295,8 +416,18 @@ private:
     struct DialCell { juce::Rectangle<int> cell; juce::String label; int tier; };
     std::vector<DialCell> dialCells;   // label cells for every dial
 
-    // Live visual feed, smoothed on the timer so motion is fluid
-    // and never strobes. Levels are linear 0..1, bands 0..1.
+    // Deca-swap animation publication: timer publishes, paint
+    // acquires. renderFrame is the only animation state painting
+    // reads; the fields after it are the timer's producer state.
+    spacemaid::DecaSwap decaSwap;
+    spacemaid::AnimationFrame renderFrame;
+    bool haveRenderFrame = false;
+    std::uint64_t decaSeq = 0;
+
+    // Live visual feed (producer state, timer-owned), smoothed on
+    // the timer so motion is fluid and never strobes. Levels are
+    // linear 0..1, bands 0..1. Painting never reads these
+    // directly; it reads the deca-swapped renderFrame snapshot.
     double phase = 0.0;                // animation clock, seconds
     // Wall-clock origin for phase/boot (2026-12-24 lag fix):
     // phase used to advance 1/30 per timer callback, so when a
