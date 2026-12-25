@@ -2,7 +2,7 @@ name: build
 on: [push, pull_request]
 jobs:
   macos:
-    runs-on: macos-14
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Configure (Catalina target, universal)
@@ -34,3 +34,38 @@ jobs:
         run: |
           g++ -O2 -std=c++17 -pthread -o lockfree_test tools/lockfree_test.cpp
           ./lockfree_test
+  linux-plugin:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libasound2-dev libx11-dev libxext-dev \
+            libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev \
+            libfreetype-dev libfontconfig1-dev
+      - name: Configure (JUCE 8.0.5 via FetchContent)
+        run: cmake -S SpaceMaidJUCE -B build -DCMAKE_BUILD_TYPE=Release -Wno-dev
+      - name: Build VST3 + Standalone
+        run: |
+          cmake --build build --config Release --target SpaceMaid_VST3 -j
+          cmake --build build --config Release --target SpaceMaid_Standalone -j
+      - name: Verify x86_64 architecture
+        run: |
+          test "$(uname -m)" = "x86_64" || { echo "FAIL: runner arch is $(uname -m), not x86_64"; exit 1; }
+          so=$(find build/SpaceMaid_artefacts/Release/VST3 -name '*.so' | head -n 1)
+          test -n "$so" || { echo "FAIL: no VST3 .so found"; exit 1; }
+          file "$so" | grep -q 'x86-64' || { echo "FAIL: $so is not x86-64"; exit 1; }
+          file build/SpaceMaid_artefacts/Release/Standalone/SpaceMaid
+  windows-plugin:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Configure (JUCE 8.0.5 via FetchContent, explicit x64)
+        run: cmake -S SpaceMaidJUCE -B build -A x64 -DCMAKE_BUILD_TYPE=Release -Wno-dev
+      - name: Build VST3 + Standalone
+        run: |
+          cmake --build build --config Release --target SpaceMaid_VST3 -j
+          cmake --build build --config Release --target SpaceMaid_Standalone -j
