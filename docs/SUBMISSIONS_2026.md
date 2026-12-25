@@ -13,7 +13,7 @@ recorded only after it has been opened and checked.
 | Website (GitHub Pages) | Live | 2026-12-24 | https://garebear99.github.io/SpaceMaid/ |
 | itch.io listing | Packet prepared, not published | 2026-12-24 | Project slot unverified; not live |
 | Rekkerd | Submitted by email, no coverage | 2026-12-24 | Submitted is not listed and is not coverage |
-| Bedroom Producers Blog | Submitted by email (one route), no coverage | 2026-12-24 | Submitted is not listed and is not coverage |
+| Bedroom Producers Blog | Submitted by email 2026-12-24; on-site contact form submitted 2026-12-25, no coverage | 2026-12-25 | BPB requires the form on site: submitted once through https://bedroomproducersblog.com/contact/ (Category: Content tip), site confirmed "Thanks for contacting us! We will be in touch with you shortly."; the earlier email was disclosed in the form message as the same submission. Submitted is not listed and is not coverage |
 | KVR Audio | Packet prepared, not submitted | 2026-12-24 | Gary submits personally |
 | OpenAudio registry | Issue and automation PR pending review | 2026-12-24 | [Issue #712](https://github.com/webprofusion/OpenAudio/issues/712) and [PR #713](https://github.com/webprofusion/OpenAudio/pull/713); not listed yet |
 | awesome-music-production | PR pending review | 2026-12-24 | [PR #374](https://github.com/ad-si/awesome-music-production/pull/374); adoption caveat applies, not listed yet |

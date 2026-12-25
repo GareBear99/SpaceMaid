@@ -207,9 +207,10 @@ as third-party validation.
 | **Awesome Audio Plugins Dev List** | [SpaceMaid entry](https://github.com/GareBear99/awesome-audio-plugins-dev) — self-maintained index | EN |
 | **YouTube** | [SpaceMaid Full Walkthrough](https://youtu.be/_0l0M6CPSNs) — own channel | EN |
 
-Submitted or pending as of 2026-12-24, which is not a listing and is
-not coverage: Rekkerd and Bedroom Producers Blog were submitted by
-email with no coverage yet; the OpenAudio
+Submitted or pending as of 2026-12-25, which is not a listing and is
+not coverage: Rekkerd was submitted by email and Bedroom Producers
+Blog by email and then through its on-site contact form as BPB
+requires, with no coverage yet; the OpenAudio
 [issue #712](https://github.com/webprofusion/OpenAudio/issues/712)
 and [automation PR #713](https://github.com/webprofusion/OpenAudio/pull/713),
 the awesome-music-production
