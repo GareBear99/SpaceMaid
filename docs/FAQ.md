@@ -24,11 +24,9 @@ sale.
 
 The Alpha release is macOS universal: VST3, AU and Standalone, Intel
 macOS 10.15 Catalina or later and Apple silicon macOS 11 or later,
-CPU drawing with no GPU requirement. Windows x64 and Linux x86_64 VST3 /
-Standalone build in continuous integration attached in v1.0.2-alpha to
-this Alpha, so this Alpha does not yet meet the all-platform
-release standard; attached artefacts with checksums and install
-guidance are a gate for the next release.
+CPU drawing with no GPU requirement. v1.0.2-alpha is macOS only:
+SpaceMaid is gated behind Mac until full release, so no Windows or
+Linux artefacts are attached to this release.
 
 ### What is the latency?
 
@@ -71,8 +69,8 @@ sample rate, buffer size, and steps to reproduce.
 | Platform | Requirement |
 |---|---|
 | macOS | Universal binary, Intel 10.15 Catalina or later, Apple silicon 11 or later, no GPU requirement, VST3 / AU / Standalone |
-| Windows | VST3 / Standalone attached in v1.0.2-alpha |
-| Linux | VST3 / Standalone attached in v1.0.2-alpha |
+| Windows | VST3 / Standalone, not in v1.0.2-alpha (Mac-gated) |
+| Linux | VST3 / Standalone, not in v1.0.2-alpha (Mac-gated) |
 | Latency | Zero samples reported |
 | Version | v1.0.2-alpha pre-release |
 

@@ -8,9 +8,12 @@ Windows and Linux builds, VST3/AU/Standalone as each platform
 supports, SHA-256 checksums, install guidance, signing limits stated
 plainly, and the site, repository, submission tracker, paper and ARC
 records updated live in the same pass, with every label, button and
-link checked as the user will see it. The v1.0.1-alpha pre-release
-predates that standard and is honestly below it: its artefacts are
-macOS only.
+link checked as the user will see it. SpaceMaid is the named
+exception: Gary gated it behind Mac until full release, so
+v1.0.2-alpha (2026-12-26) is a deliberate macOS-only release —
+universal DMG first, VST3/AU/Standalone zips, SHA256SUMS, signing
+limits plain — and Windows/Linux artefacts remain a full-release
+gate, not a v1.0.2 omission.
 
 ## Gate 1 — Build trust
 - [x] Universal macOS build (arm64 + x86_64) via `.github/workflows/build.yml`

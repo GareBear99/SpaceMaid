@@ -8,10 +8,11 @@ recorded only after it has been opened and checked.
 |---|---|---|---|
 | GitHub Releases v1.0.0-alpha | Published pre-release | 2026-12-24 | macOS universal DMG + zips + SHA-256 |
 | GitHub Releases v1.0.1-alpha | Published pre-release | 2026-12-24 | Catalina lag fix + SPSC transport |
+| GitHub Releases v1.0.2-alpha | Published pre-release, macOS only | 2026-12-26 | Power-on lag fix, deca-swap animation isolation, boot dimmer; DMG first + VST3/AU/Standalone zips + SHA256SUMS; Windows/Linux gated behind Mac until full release |
 | YouTube full walkthrough | Published | 2026-12-24 | https://youtu.be/_0l0M6CPSNs |
 | Awesome Audio Plugins Dev List | Listed | 2026-12-24 | Self-maintained index, labelled as such |
 | Website (GitHub Pages) | Live | 2026-12-24 | https://garebear99.github.io/SpaceMaid/ |
-| itch.io listing | Packet prepared, not published | 2026-12-24 | Project slot unverified; not live |
+| itch.io listing | Live | 2026-12-25 | https://garebearproductionz.itch.io/spacemaid — GIF first preview, YouTube walkthrough embed in description, dark theme, ten tags, macOS-only downloads updated to v1.0.2-alpha 2026-12-26 |
 | Rekkerd | Submitted by email, no coverage | 2026-12-24 | Submitted is not listed and is not coverage |
 | Bedroom Producers Blog | Submitted by email 2026-12-24; on-site contact form submitted 2026-12-25, no coverage | 2026-12-25 | BPB requires the form on site: submitted once through https://bedroomproducersblog.com/contact/ (Category: Content tip), site confirmed "Thanks for contacting us! We will be in touch with you shortly."; the earlier email was disclosed in the form message as the same submission. Submitted is not listed and is not coverage |
 | Audio Plugin Guy | Submitted, no coverage | 2026-12-25 | New Product news submission through https://audiopluginguy.com/audio-software-news-submission-form/ once; the form asked "How did you use AI in developing or marketing this product?" and the answer given was "AI was not used"; site confirmed "Thank you for submitting your news!" Submitted is not listed and is not coverage |

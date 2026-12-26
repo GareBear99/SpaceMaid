@@ -1,6 +1,6 @@
 # SpaceMaid — Signing and Notarization
 
-## Current status (all platforms, plainly)
+## Current status (plainly)
 
 No signing certificate exists for any platform yet. Every release
 states these limits beside the downloads and publishes SHA-256 sums
@@ -12,16 +12,10 @@ release file.
   ask once on first open (right-click → Open). The universal binary's
   minimum OS is inspected in CI: 10.15 on x86_64, 11.0 on arm64, with
   no OpenGL link.
-- **Windows** (x64 installer EXE and zip, VST3, Standalone):
-  unsigned. There is no Authenticode certificate, so SmartScreen may
-  warn that the publisher is unknown ("More info" → "Run anyway"
-  after checking the checksum). The binaries are verified as x86-64
-  PE files in CI before packaging.
-- **Linux** (x86_64 tar.gz, VST3, Standalone): unsigned, as is
-  normal for Linux tarballs. Verify with `sha256sum -c
-  SHA256SUMS.txt --ignore-missing`. Built on Ubuntu 22.04, so it
-  requires glibc 2.35 or newer; CI verifies the ELF architecture and
-  that no shared library is missing on the build system.
+- **Windows / Linux**: not part of the v1.0.2-alpha release.
+  SpaceMaid is gated behind Mac until full release; when Windows
+  and Linux builds ship they will state their signing limits beside
+  the downloads the same way.
 
 ## Decision owed
 

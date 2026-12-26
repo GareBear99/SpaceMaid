@@ -119,13 +119,12 @@ pre-release: the macOS universal build (Intel macOS 10.15+ / Apple silicon 11+),
 | Operating system | Builds | System |
 |---|---|---|
 | macOS universal | [Installer DMG, 56.2 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal.dmg) · [VST3 zip, 18.5 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-VST3.zip) · [AU zip, 18.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-AU.zip) · [Standalone zip, 19.3 MB](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-Standalone.zip) · [SHA-256 checksums](https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SHA256SUMS.txt) | Intel macOS 10.15+ · Apple silicon macOS 11+ · no GPU requirement |
-| Windows x64 | Attached in v1.0.2-alpha release | VST3 / Standalone |
-| Linux x86_64 | Attached in v1.0.2-alpha release | VST3 / Standalone |
+| Windows x64 | Not in this release — gated behind Mac until full release | VST3 / Standalone at full release |
+| Linux x86_64 | Not in this release — gated behind Mac until full release | VST3 / Standalone at full release |
 
-This Alpha is therefore below the all-platform release standard
-adopted on 2026-12-25 — every release on all platforms, professional,
-with checksums and install guidance — and attached Windows and Linux
-artefacts are a gate for the next release, stated here rather than
+v1.0.2-alpha is a macOS-only release by design: SpaceMaid is gated
+behind Mac until full release, so no Windows or Linux artefacts are
+attached to this release. That gate is stated here rather than
 dressed up as shipped.
 
 AU is macOS only, as Audio Units are. Install from the DMG: drag `SpaceMaid.vst3` to VST3 Plug-Ins, `SpaceMaid.component` to AU Components and `SpaceMaid.app` to Applications, then rescan plug-ins in your DAW.
@@ -231,7 +230,7 @@ owe queue insertion, as recorded in the submission tracker.
 
 ### Worth being straight about
 
-- v1.0.2-alpha is all platforms: macOS universal DMG first, Windows x64, Linux x86_64.
+- v1.0.2-alpha is macOS only: universal DMG first, VST3/AU/Standalone zips, SHA256SUMS. Windows and Linux are gated behind Mac until full release.
 - Builds are ad-hoc signed, not notarized; Gatekeeper may ask once.
 - Apple silicon execution is unproven beyond universal-binary inspection.
 - The full submission tracker, with every route and its real status, is
@@ -336,7 +335,8 @@ Real-time safety, in brief:
   minimum OS and no OpenGL link, builds the Linux x86_64 and Windows
   x64 VST3 and Standalone plugins, and runs the measurement harness
   smoke render and the lock-free stress test on Linux. The Windows
-  and Linux CI builds are attached to v1.0.2-alpha.
+  and Linux CI builds are not attached to v1.0.2-alpha; that release
+  is macOS only, gated behind Mac until full release.
 
 ## 🆚 How SpaceMaid Compares
 
@@ -478,8 +478,8 @@ path, not latency.
 | Platform | Requirement |
 |---|---|
 | macOS | Universal binary, Intel macOS 10.15 Catalina or later, Apple silicon macOS 11 or later, CPU drawing, no GPU requirement, VST3 / AU / Standalone |
-| Windows | VST3 / Standalone target, attached in v1.0.2-alpha |
-| Linux | VST3 / Standalone target, attached in v1.0.2-alpha |
+| Windows | VST3 / Standalone target, not in v1.0.2-alpha (Mac-gated) |
+| Linux | VST3 / Standalone target, not in v1.0.2-alpha (Mac-gated) |
 | Latency | Zero samples reported |
 
 ## 🎛️ Controls
@@ -656,8 +656,8 @@ and measurements in [docs/PAPER.md](docs/PAPER.md) and
 - **Signing:** packaged builds carry only an ad-hoc seal and are not
   Developer ID signed or notarized; the signing decision is the
   remaining release call ([docs/SIGNING.md](docs/SIGNING.md)).
-- **Alpha platforms:** all platforms in v1.0.2-alpha; Windows and Linux
-  builds are attached in v1.0.2-alpha. Apple silicon execution is unproven
+- **Alpha platforms:** macOS only in v1.0.2-alpha; Windows and Linux
+  are gated behind Mac until full release. Apple silicon execution is unproven
   beyond universal-binary inspection.
 - **Extreme settings:** at very long Decay some modes read short of
   the panel number rather than running away — Cathedral measures

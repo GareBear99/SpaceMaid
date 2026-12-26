@@ -12,7 +12,8 @@ same pass as every status change.
 | Awesome Audio Plugins Dev List | [SpaceMaid entry](https://github.com/GareBear99/awesome-audio-plugins-dev) | Live — self-maintained index | 2026-12-24 |
 | YouTube | [SpaceMaid Full Walkthrough](https://youtu.be/_0l0M6CPSNs) | Live — own channel | 2026-12-24 |
 | Website | [garebear99.github.io/SpaceMaid](https://garebear99.github.io/SpaceMaid/) | Live — own site | 2026-12-24 |
-| GitHub Releases | [v1.0.1-alpha](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.1-alpha) | Live pre-release | 2026-12-24 |
+| GitHub Releases | [v1.0.2-alpha](https://github.com/GareBear99/SpaceMaid/releases/tag/v1.0.2-alpha) | Live pre-release, macOS only | 2026-12-26 |
+| itch.io | [SpaceMaid](https://garebearproductionz.itch.io/spacemaid) | Live — own listing, GIF first + walkthrough embed | 2026-12-25 |
 
 ## Third-party coverage
 

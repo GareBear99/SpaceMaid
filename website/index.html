@@ -142,10 +142,10 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
     <tr><td>AU zip</td><td>macOS universal</td><td>18.3 MB</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-AU.zip">Download AU</a></td></tr>
     <tr><td>Standalone zip</td><td>macOS universal</td><td>19.3 MB</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SpaceMaid-v1.0.2-alpha-macOS-universal-Standalone.zip">Download Standalone</a></td></tr>
     <tr><td>SHA-256 checksums</td><td>—</td><td>455 B</td><td><a href="https://github.com/GareBear99/SpaceMaid/releases/download/v1.0.2-alpha/SHA256SUMS.txt">Download SHA256SUMS.txt</a></td></tr>
-    <tr><td>Windows VST3 / Standalone</td><td>Windows x64</td><td>—</td><td>Attached in v1.0.2-alpha release</td></tr>
-    <tr><td>Linux VST3 / Standalone</td><td>Linux x86_64</td><td>—</td><td>Attached in v1.0.2-alpha release</td></tr>
+    <tr><td>Windows VST3 / Standalone</td><td>Windows x64</td><td>—</td><td>Not in this release — gated behind Mac until full release</td></tr>
+    <tr><td>Linux VST3 / Standalone</td><td>Linux x86_64</td><td>—</td><td>Not in this release — gated behind Mac until full release</td></tr>
   </table></div>
-  <p>Install from the DMG: drag SpaceMaid.vst3 to VST3 Plug-Ins, SpaceMaid.component to AU Components and SpaceMaid.app to Applications, then rescan plug-ins in your DAW. The Alpha is ad-hoc signed and not notarized, so Gatekeeper may ask once (right-click → Open). v1.0.2-alpha is all platforms: macOS universal DMG first, Windows x64 installer and zip, Linux x86_64 tar.gz, SHA256SUMS. Windows unsigned (SmartScreen), Linux unsigned (checksum).</p>
+  <p>Install from the DMG: drag SpaceMaid.vst3 to VST3 Plug-Ins, SpaceMaid.component to AU Components and SpaceMaid.app to Applications, then rescan plug-ins in your DAW. The Alpha is ad-hoc signed and not notarized, so Gatekeeper may ask once (right-click → Open). v1.0.2-alpha is macOS only: universal DMG first, VST3/AU/Standalone zips, SHA256SUMS. Windows and Linux are gated behind Mac until full release.</p>
 </section>
 
 <section id="faq">
@@ -153,7 +153,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-of
   <details><summary>Is Lite free?</summary><p>Yes. Lite is free and standalone, with Space, Hall Long and Spring and the full control set.</p></details>
   <details><summary>What is the latency?</summary><p>Zero samples reported. No oversampling or lookahead anywhere; pre-delay is a wet-path feature, not latency.</p></details>
   <details><summary>Does Auto Band affect Crush?</summary><p>In the default and post placement, no: Auto Band spaces the rest of the stack around Crush without dulling or reshaping it, by shadow-tail construction. In Rack Pre placement the Crush contribution is already embedded in the engine tail before that split, so there the exemption is gate-only; the measured limit is stated in the design paper.</p></details>
-  <details><summary>What about Windows and Linux?</summary><p>Windows x64 and Linux x86_64 VST3 and Standalone are attached in v1.0.2-alpha with checksums and install guidance; AU is macOS only, as Audio Units are.</p></details>
+  <details><summary>What about Windows and Linux?</summary><p>SpaceMaid is gated behind Mac until full release, so v1.0.2-alpha attaches macOS builds only; Windows and Linux come at full release. AU is macOS only, as Audio Units are.</p></details>
   <details><summary>Does it need a GPU?</summary><p>No. The editor is drawn on the CPU with no GPU or OpenGL requirement, and the macOS build targets Intel macOS 10.15 Catalina or later and Apple silicon macOS 11 or later.</p></details>
   <details><summary>Why does Gatekeeper ask on first open?</summary><p>The Alpha is ad-hoc signed and not notarized, so macOS may ask once (right-click → Open).</p></details>
   <details><summary>Where do I report a bug?</summary><p><a href="https://github.com/GareBear99/SpaceMaid/issues">GitHub Issues</a> — include OS, DAW, format, sample rate, buffer size and steps to reproduce.</p></details>

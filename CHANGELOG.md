@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.2-alpha — power-on lag fix (2026-12-24)
+## 1.0.2-alpha — power-on lag fix, macOS only (2026-12-26)
 
 - Gary tested v1.0.1-alpha: "its a bit better but still really
   laggy on the power on". Measured cause, three stacked costs

@@ -12,7 +12,10 @@ Website: [garebear99.github.io/SpaceMaid](https://garebear99.github.io/SpaceMaid
 > filters, width, a mono-below crossover, ducking, and Auto Band
 > spacing with a measured exemption for the approved Crush sound
 > (Sections 4.7–4.10). The Alpha line is released free as
-> v1.0.0-alpha and v1.0.1-alpha pre-releases; the 1.0.1 release changed
+> v1.0.0-alpha, v1.0.1-alpha and v1.0.2-alpha pre-releases, the last
+macOS only by design (gated behind Mac until full release, with
+deca-swap animation isolation and a dimmer power-on, DSP untouched);
+the 1.0.1 release changed
 > editor painting and lock-free transport only, with the digital signal
 > processing (DSP) core byte-identical to the approved build, because
 > the measured Catalina fault was paint architecture, not audio
